@@ -10,6 +10,9 @@ type LoadedPoster = {
   cleanup: () => void;
 };
 
+const posterBlobCache = new Map<string, Blob>();
+const MAX_CACHED_POSTERS = 24;
+
 const COLORS = {
   background: '#110e0e',
   surface: '#1b1717',
@@ -102,40 +105,101 @@ function drawWrappedText(
   return lines.length;
 }
 
-async function loadPoster(source: string): Promise<LoadedPoster> {
-  let objectUrl: string | null = null;
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 8000);
-
+function posterSourceCandidates(source: string) {
   try {
-    const response = await fetch(source, {
-      mode: 'cors',
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error('Poster request failed');
-    objectUrl = URL.createObjectURL(await response.blob());
+    const url = new URL(source);
+    const alternate = new URL(source);
+    if (url.hostname === 'image.tmdb.org') {
+      alternate.hostname = 'media.themoviedb.org';
+    } else if (url.hostname === 'media.themoviedb.org') {
+      alternate.hostname = 'image.tmdb.org';
+    } else {
+      return [source, source, source];
+    }
+    return [source, alternate.toString(), source];
+  } catch {
+    return [source, source, source];
+  }
+}
+
+function rememberPoster(source: string, blob: Blob) {
+  posterBlobCache.delete(source);
+  posterBlobCache.set(source, blob);
+  if (posterBlobCache.size > MAX_CACHED_POSTERS) {
+    const oldestSource = posterBlobCache.keys().next().value;
+    if (oldestSource) posterBlobCache.delete(oldestSource);
+  }
+}
+
+async function decodePoster(blob: Blob): Promise<LoadedPoster> {
+  const objectUrl = URL.createObjectURL(blob);
+  try {
     const image = new window.Image();
     image.decoding = 'async';
     image.src = objectUrl;
     await image.decode();
     return {
       image,
-      cleanup: () => {
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-      },
+      cleanup: () => URL.revokeObjectURL(objectUrl),
     };
-  } catch {
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    return { image: null, cleanup: () => undefined };
-  } finally {
-    window.clearTimeout(timeout);
+  } catch (error) {
+    URL.revokeObjectURL(objectUrl);
+    throw error;
   }
 }
 
+async function loadPoster(source: string): Promise<LoadedPoster> {
+  const cached = posterBlobCache.get(source);
+  if (cached) {
+    try {
+      return await decodePoster(cached);
+    } catch {
+      posterBlobCache.delete(source);
+    }
+  }
+
+  const candidates = posterSourceCandidates(source);
+  for (let attempt = 0; attempt < candidates.length; attempt += 1) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10_000);
+
+    try {
+      const response = await fetch(candidates[attempt], {
+        cache: 'force-cache',
+        mode: 'cors',
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error('Poster request failed');
+      const blob = await response.blob();
+      if (!blob.type.startsWith('image/')) {
+        throw new Error('Poster response was not an image');
+      }
+      const poster = await decodePoster(blob);
+      rememberPoster(source, blob);
+      return poster;
+    } catch {
+      if (attempt < candidates.length - 1) {
+        await new Promise((resolve) =>
+          window.setTimeout(resolve, 250 * (attempt + 1)),
+        );
+      }
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  return { image: null, cleanup: () => undefined };
+}
+
 async function loadTopPosters(items: ExportRankingItem[]) {
-  return Promise.all(
+  const posters = await Promise.all(
     items.slice(0, 5).map((item) => loadPoster(item.movie.poster)),
   );
+  if (posters.some((poster) => !poster.image)) {
+    posters.forEach((poster) => poster.cleanup());
+    throw new Error('One or more posters could not be loaded');
+  }
+  return posters;
 }
 
 function drawCoverImage(

@@ -372,7 +372,7 @@ export function MovieSorter({
       setShareCard({ blob, previewUrl: URL.createObjectURL(blob) });
     } catch {
       setShareDialogOpen(false);
-      setNotice('Could not create the share card');
+      setNotice('A poster couldn’t load. Please try again.');
     } finally {
       setIsCreatingShareCard(false);
     }
@@ -432,7 +432,7 @@ export function MovieSorter({
       downloadRankingImage(blob, `screen-ranking-${sorterId}-complete.png`);
       setNotice('Full ranking downloaded');
     } catch {
-      setNotice('Could not create the full ranking image');
+      setNotice('A poster couldn’t load. Please try again.');
     } finally {
       setIsCreatingFullRanking(false);
     }
