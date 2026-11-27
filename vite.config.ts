@@ -36,6 +36,7 @@ const localBindingConfig = {
 };
 
 export default defineConfig(async () => {
+  const staging = process.env.NEXT_PUBLIC_SCREENRANKING_STAGING === '1';
   // Keep Wrangler and Miniflare state project-local. These are non-secret tool
   // settings; application environment belongs in ignored `.env*` files.
   process.env.WRANGLER_WRITE_LOGS ??= 'false';
@@ -55,7 +56,19 @@ export default defineConfig(async () => {
       sites(),
       cloudflare({
         viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] },
-        config: localBindingConfig,
+        config: staging
+          ? {
+              ...localBindingConfig,
+              name: 'screenranking-staging',
+              routes: [
+                { pattern: 'staging.screenranking.com', custom_domain: true },
+              ],
+              d1_databases: [],
+              r2_buckets: [],
+              workers_dev: false,
+              preview_urls: false,
+            }
+          : localBindingConfig,
       }),
     ],
   };

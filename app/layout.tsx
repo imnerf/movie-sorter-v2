@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   title: 'Screen Ranking — Make the List Yours',
   description:
     'Head-to-head sorting games for movies, television, and everything worth ranking.',
+  robots:
+    process.env.NEXT_PUBLIC_SCREENRANKING_STAGING === '1'
+      ? { index: false, follow: false }
+      : undefined,
   alternates: {
     canonical: '/',
   },

@@ -3,6 +3,7 @@ import vinextHandler from 'vinext/server/fetch-handler';
 import { movies } from './app/data/movies';
 import { popularMovies } from './app/data/popular-movies';
 import { recordCompletedRun, type CompletedRun } from './lib/analytics-db';
+import { getWatchProviders } from './lib/watch-providers';
 
 type BattleChoice = {
   leftMovieId: string;
@@ -26,6 +27,10 @@ const sorterMovies = {
   'nerfs-movie-list': new Set(movies.map((movie) => movie.id)),
   'fan-favorites': new Set(popularMovies.map((movie) => movie.id)),
 };
+
+const moviesById = new Map(
+  [...movies, ...popularMovies].map((movie) => [movie.id, movie] as const),
+);
 
 const sorterMovieTitles = {
   'nerfs-movie-list': new Map(
@@ -164,7 +169,7 @@ async function handleAnalytics(request: Request, database?: D1Database) {
 const worker = {
   async fetch(
     request: Request,
-    workerEnv: { DB?: D1Database },
+    workerEnv: { DB?: D1Database; TMDB_READ_ACCESS_TOKEN?: string },
     context: ExecutionContext,
   ) {
     const url = new URL(request.url);
@@ -175,7 +180,29 @@ const worker = {
       return Response.redirect(new URL('/movies/nerfs-list', url), 308);
     }
     if (url.pathname === '/analytics/completions') {
+      if (url.hostname !== 'screenranking.com') return json({ recorded: false });
       return handleAnalytics(request, workerEnv.DB);
+    }
+    if (url.pathname === '/api/watch-providers') {
+      if (request.method !== 'GET') {
+        return json({ error: 'Method not allowed' }, 405);
+      }
+      const ids = url.searchParams.get('movies')?.split(',') ?? [];
+      if (!ids.length || ids.length > 3 || new Set(ids).size !== ids.length) {
+        return json({ error: 'Choose one to three known movies' }, 400);
+      }
+      const requested = ids.flatMap((id) => moviesById.get(id) ?? []);
+      if (requested.length !== ids.length) {
+        return json({ error: 'Choose one to three known movies' }, 400);
+      }
+      return json(
+        await getWatchProviders(
+          request,
+          context,
+          requested,
+          workerEnv.TMDB_READ_ACCESS_TOKEN,
+        ),
+      );
     }
     return vinextHandler.fetch(request, workerEnv, context);
   },

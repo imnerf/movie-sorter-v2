@@ -7,10 +7,10 @@ A clean, client-side movie ranking experience. Visitors choose between two films
 Nerf’s list lives in `app/data/movies.ts`; Fan Favorites lives in
 `app/data/popular-movies.ts`.
 
-Each entry needs an ID, title, year, and TMDB poster URL:
+Each entry needs a title, release year, and TMDB poster URL. Nerf’s list generates the ID from the title. Fan Favorites reuses those records and uses explicit IDs for its extra movies.
 
 ```ts
-{ id: "movie-title-2026", title: "Movie Title", year: 2026, poster: "https://image.tmdb.org/t/p/original/poster-path.jpg" },
+{ name: "Movie Title", year: 2026, img: "https://image.tmdb.org/t/p/w500/poster-path.jpg", opts: {} },
 ```
 
 Add or remove entries in that array, then update `dataVersion` on the relevant sorter page. Changing the version prevents an older saved sort from being loaded against a different pool.
@@ -26,6 +26,17 @@ pnpm dev
 Pushes to `main` automatically deploy the canonical site at
 `https://screenranking.com` through Cloudflare. GitHub Pages remains available
 as a backup and prefixes its static assets with `/movie-sorter-v2`.
+
+To publish the current checkout to `https://staging.screenranking.com`, sign
+in to Cloudflare with `pnpm exec wrangler login`, then run
+`pnpm run deploy:staging`. This builds and deploys the separate
+`screenranking-staging` Worker, including the sample results at `/lab`.
+The staging Worker has no production database binding.
+
+The Watch next recommendations use JustWatch availability through TMDB.
+Add the TMDB API Read Access Token to each Worker as a secret named
+`TMDB_READ_ACCESS_TOKEN`. Recommendations link to JustWatch when provider data
+is unavailable or on the static GitHub Pages backup.
 
 ## Features
 

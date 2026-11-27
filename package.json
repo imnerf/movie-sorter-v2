@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "vinext dev",
     "build": "vinext build",
+    "build:staging": "NEXT_PUBLIC_SCREENRANKING_STAGING=1 vinext build",
+    "deploy:staging": "pnpm run build:staging && wrangler deploy --config dist/server/wrangler.json",
     "db:generate": "drizzle-kit generate",
     "start": "wrangler dev --config dist/server/wrangler.json",
     "lint": "oxlint",

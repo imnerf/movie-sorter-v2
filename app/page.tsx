@@ -161,27 +161,6 @@ export default function ScreenRankingHome() {
         <div className="sorter-shelf" aria-label="Available ranking games">
           <a
             className="sorter-tile sorter-tile--active"
-            href={`${ASSET_PREFIX}/movies/nerfs-list`}
-          >
-            <div className="sorter-tile-topline">
-              <span>Now playing</span>
-              <Film aria-hidden="true" />
-            </div>
-            <div>
-              <p className="sorter-count">130 films</p>
-              <h2>Nerf’s Movie List</h2>
-              <p>
-                A personal pool shaped by what I’ve seen and loved: modern
-                favorites, international landmarks, and established classics.
-              </p>
-            </div>
-            <span className="sorter-cta">
-              Start ranking <ArrowRight aria-hidden="true" />
-            </span>
-          </a>
-
-          <a
-            className="sorter-tile sorter-tile--active"
             href={`${ASSET_PREFIX}/movies/fan-favorites/`}
           >
             <div className="sorter-tile-topline">
@@ -194,6 +173,27 @@ export default function ScreenRankingHome() {
               <p>
                 Blockbusters, modern favorites, enduring classics, and the
                 movies almost everybody knows.
+              </p>
+            </div>
+            <span className="sorter-cta">
+              Start ranking <ArrowRight aria-hidden="true" />
+            </span>
+          </a>
+
+          <a
+            className="sorter-tile sorter-tile--active"
+            href={`${ASSET_PREFIX}/movies/nerfs-list`}
+          >
+            <div className="sorter-tile-topline">
+              <span>Now playing</span>
+              <Film aria-hidden="true" />
+            </div>
+            <div>
+              <p className="sorter-count">130 films</p>
+              <h2>Nerf’s Movie List</h2>
+              <p>
+                A personal pool shaped by what I’ve seen and loved: modern
+                favorites, international landmarks, and established classics.
               </p>
             </div>
             <span className="sorter-cta">

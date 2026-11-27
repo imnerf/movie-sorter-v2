@@ -24,7 +24,6 @@ const COLORS = {
 
 const DISPLAY_FONT = 'Georgia, "Times New Roman", serif';
 const WORDMARK_FONT = '"Archivo Black", Impact, sans-serif';
-const ITALIC_FONT = '"Instrument Serif", Georgia, serif';
 const SANS_FONT =
   'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
@@ -165,7 +164,8 @@ async function loadPoster(source: string): Promise<LoadedPoster> {
 
     try {
       const response = await fetch(candidates[attempt], {
-        cache: 'force-cache',
+        // A poster first loaded by an <img> may be cached without CORS headers.
+        cache: attempt === 0 ? 'force-cache' : 'reload',
         mode: 'cors',
         signal: controller.signal,
       });
@@ -233,7 +233,7 @@ function drawCoverImage(
 
 function drawPosterTile(
   context: CanvasRenderingContext2D,
-  item: ExportRankingItem,
+  rank: number,
   poster: HTMLImageElement | null,
   x: number,
   y: number,
@@ -262,60 +262,24 @@ function drawPosterTile(
     context.fillText('POSTER UNAVAILABLE', x + width / 2, y + height / 2);
   }
 
-  const shade = context.createLinearGradient(
-    x,
-    y + height * 0.38,
-    x,
-    y + height,
-  );
-  shade.addColorStop(0, 'rgba(8, 6, 6, 0)');
-  shade.addColorStop(0.58, 'rgba(8, 6, 6, 0.54)');
-  shade.addColorStop(1, 'rgba(8, 6, 6, 0.98)');
-  context.fillStyle = shade;
-  context.fillRect(x, y, width, height);
-
-  const rankLabel = String(item.rank).padStart(2, '0');
-  const badgeWidth = prominent ? 104 : 66;
-  const badgeHeight = prominent ? 62 : 42;
+  const badgeSize = prominent ? 48 : 34;
   const badgeX = x + (prominent ? 20 : 14);
   const badgeY = y + (prominent ? 20 : 14);
-  roundedRectPath(
-    context,
-    badgeX,
-    badgeY,
-    badgeWidth,
-    badgeHeight,
-    prominent ? 10 : 8,
-  );
-  context.fillStyle = 'rgba(17, 14, 14, 0.9)';
+  roundedRectPath(context, badgeX, badgeY, badgeSize, badgeSize, 6);
+  context.fillStyle = 'rgba(17, 14, 14, 0.85)';
   context.fill();
-  context.strokeStyle = 'rgba(230, 75, 66, 0.9)';
-  context.lineWidth = prominent ? 2.5 : 2;
+  context.strokeStyle = 'rgba(246, 239, 229, 0.25)';
+  context.lineWidth = 1.5;
   context.stroke();
 
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillStyle = COLORS.primary;
-  context.font = `400 ${prominent ? 42 : 27}px ${WORDMARK_FONT}`;
-  context.fillText(
-    rankLabel,
-    badgeX + badgeWidth / 2,
-    badgeY + badgeHeight / 2 + 1,
-  );
-
-  context.textAlign = 'left';
-  context.textBaseline = 'alphabetic';
   context.fillStyle = COLORS.foreground;
-  context.font = `400 ${prominent ? 34 : 22}px ${DISPLAY_FONT}`;
-  const titleY = y + height - (prominent ? 78 : 54);
-  drawWrappedText(
-    context,
-    item.movie.title,
-    x + 22,
-    titleY,
-    width - 44,
-    prominent ? 36 : 24,
-    2,
+  context.font = `700 ${prominent ? 26 : 19}px ${SANS_FONT}`;
+  context.fillText(
+    String(rank),
+    badgeX + badgeSize / 2,
+    badgeY + badgeSize / 2 + 1,
   );
 
   context.restore();
@@ -402,8 +366,8 @@ function drawHeader(
 
   context.textAlign = 'left';
   context.fillStyle = COLORS.foreground;
-  context.font = `italic ${compact ? 72 : 92}px ${ITALIC_FONT}`;
-  context.fillText('My movie ranking', margin, compact ? 229 : 288);
+  context.font = `400 ${compact ? 62 : 88}px ${WORDMARK_FONT}`;
+  context.fillText('MY MOVIE RANKING', margin, compact ? 229 : 288);
 }
 
 function drawListItem(
@@ -472,10 +436,7 @@ function canvasToBlob(canvas: HTMLCanvasElement) {
 
 async function readyFonts() {
   await document.fonts.ready;
-  await Promise.allSettled([
-    document.fonts.load(`32px ${WORDMARK_FONT}`),
-    document.fonts.load(`italic 72px ${ITALIC_FONT}`),
-  ]);
+  await Promise.allSettled([document.fonts.load(`32px ${WORDMARK_FONT}`)]);
 }
 
 export async function createTopTwentyCard({
@@ -483,11 +444,13 @@ export async function createTopTwentyCard({
   listName,
   unseenCount,
   decisionCount,
+  tasteProfile,
 }: {
   ranking: ExportRankingItem[];
   listName: string;
   unseenCount: number;
   decisionCount: number;
+  tasteProfile?: { title: string; description: string } | null;
 }) {
   if (!ranking.length) throw new Error('A ranking is required');
   await readyFonts();
@@ -513,7 +476,7 @@ export async function createTopTwentyCard({
     const posterY = 292;
     drawPosterTile(
       context,
-      ranking[0],
+      ranking[0].rank,
       posters[0]?.image ?? null,
       64,
       posterY,
@@ -534,7 +497,7 @@ export async function createTopTwentyCard({
       const [x, y] = smallPositions[index];
       drawPosterTile(
         context,
-        item,
+        item.rank,
         posters[index + 1]?.image ?? null,
         x,
         y,
@@ -543,17 +506,22 @@ export async function createTopTwentyCard({
       );
     });
 
-    context.strokeStyle = COLORS.border;
-    context.lineWidth = 2;
-    context.beginPath();
-    context.moveTo(64, 1042);
-    context.lineTo(1016, 1042);
-    context.stroke();
-    context.fillStyle = COLORS.muted;
-    context.font = `700 17px ${SANS_FONT}`;
-    context.fillText('THE REST OF THE TOP 20', 64, 1090);
-
     const textItems = ranking.slice(5, 20);
+    if (textItems.length) {
+      context.strokeStyle = COLORS.border;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(64, 1042);
+      context.lineTo(1016, 1042);
+      context.stroke();
+      context.fillStyle = COLORS.muted;
+      context.font = `700 17px ${SANS_FONT}`;
+      context.fillText(
+        `THE REST OF THE TOP ${Math.min(20, ranking.length)}`,
+        64,
+        1090,
+      );
+    }
     const columnX = [64, 390, 716];
     textItems.forEach((item, index) => {
       const column = Math.floor(index / 5);
@@ -568,6 +536,21 @@ export async function createTopTwentyCard({
         28,
       );
     });
+
+    if (tasteProfile) {
+      context.strokeStyle = COLORS.border;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(64, 1640);
+      context.lineTo(1016, 1640);
+      context.stroke();
+      context.fillStyle = COLORS.foreground;
+      context.font = `600 24px ${SANS_FONT}`;
+      context.fillText(tasteProfile.title, 64, 1678);
+      context.fillStyle = COLORS.muted;
+      context.font = `400 23px ${SANS_FONT}`;
+      drawWrappedText(context, tasteProfile.description, 64, 1711, 952, 28);
+    }
 
     drawFooter(context, canvas.width, 1772, 64, 18);
     return await canvasToBlob(canvas);
@@ -590,9 +573,8 @@ export async function createFullRankingCard({
   if (!ranking.length) throw new Error('A ranking is required');
   await readyFonts();
   const posters = await loadTopPosters(ranking);
-  const listItems = ranking.slice(5);
   const columns = 4;
-  const rowsPerColumn = Math.ceil(listItems.length / columns);
+  const rowsPerColumn = Math.ceil(ranking.length / columns);
   const rowHeight = 78;
   const listTop = 930;
   const unseenRows = Math.ceil(unseenMovies.length / columns);
@@ -623,7 +605,7 @@ export async function createFullRankingCard({
     ranking.slice(0, 5).forEach((item, index) => {
       drawPosterTile(
         context,
-        item,
+        item.rank,
         posters[index]?.image ?? null,
         margin + index * (posterWidth + gap),
         338,
@@ -641,7 +623,7 @@ export async function createFullRankingCard({
       (canvas.width - margin * 2 - columnGap * (columns - 1)) / columns;
     for (let column = 0; column < columns; column += 1) {
       const x = margin + column * (columnWidth + columnGap);
-      const columnItems = listItems.slice(
+      const columnItems = ranking.slice(
         column * rowsPerColumn,
         (column + 1) * rowsPerColumn,
       );

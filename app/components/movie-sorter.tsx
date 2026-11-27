@@ -33,6 +33,8 @@ import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 import type { Movie } from '@/app/data/movies';
 import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark';
+import { buildTasteProfile } from './taste-profile';
+import { TasteProfileCard, UnseenPicks } from './taste-results';
 import {
   createFullRankingCard,
   createTopTwentyCard,
@@ -51,6 +53,7 @@ import {
 } from '@/app/components/sort-engine';
 
 const ASSET_PREFIX = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+const SHOWCASE_COUNT = 10;
 
 type BattleTransition = {
   id: number;
@@ -164,18 +167,35 @@ export function MovieSorter({
   dataVersion,
   listLabel,
   heroImages,
+  sampleResult,
 }: {
   movies: Movie[];
   sorterId: 'nerfs-movie-list' | 'fan-favorites';
   saveKey: string;
   dataVersion: string;
   listLabel: string;
+  sampleResult?: Pick<SortState, 'result' | 'unseen' | 'decisions'>;
   heroImages: {
     left: string;
     right: string;
   };
 }) {
-  const [state, setState] = useState<SortState | null>(null);
+  const [state, setState] = useState<SortState | null>(() =>
+    sampleResult
+      ? {
+          ...sampleResult,
+          runId: '',
+          pending: [],
+          built: [],
+          left: null,
+          right: null,
+          leftIndex: 0,
+          rightIndex: 0,
+          merged: [],
+          choices: [],
+        }
+      : null,
+  );
   const [history, setHistory] = useState<SortState[]>([]);
   const [hasSave, setHasSave] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -222,6 +242,22 @@ export function MovieSorter({
     () => (state?.unseen ?? []).flatMap((id) => byId.get(id) ?? []),
     [byId, state?.unseen],
   );
+  const tasteProfile = useMemo(
+    () =>
+      state?.result
+        ? buildTasteProfile(
+            exportRanking.map(({ movie }) => movie),
+            unseenMovies,
+          )
+        : null,
+    [exportRanking, state?.result, unseenMovies],
+  );
+  const isComplete = state?.result != null;
+
+  useEffect(() => {
+    if (isComplete && !sampleResult) window.scrollTo(0, 0);
+  }, [isComplete, sampleResult]);
+
   const shareListName =
     sorterId === 'fan-favorites' ? 'Fan Favorites' : "Nerf's Movie List";
   useEffect(() => {
@@ -368,6 +404,7 @@ export function MovieSorter({
         listName: shareListName,
         unseenCount: unseenMovies.length,
         decisionCount: state.decisions,
+        tasteProfile,
       });
       setShareCard({ blob, previewUrl: URL.createObjectURL(blob) });
     } catch {
@@ -382,6 +419,7 @@ export function MovieSorter({
     shareCard,
     shareListName,
     state,
+    tasteProfile,
     unseenMovies.length,
   ]);
 
@@ -585,6 +623,7 @@ export function MovieSorter({
   }, [choose, movies.length, startSorting, state]);
 
   useEffect(() => {
+    if (sampleResult) return;
     if (state && !state.result && state.decisions > 0) {
       const saved: SavedSort = {
         version: dataVersion,
@@ -596,11 +635,11 @@ export function MovieSorter({
     } else if (state?.result) {
       window.localStorage.removeItem(saveKey);
     }
-  }, [dataVersion, history, saveKey, state]);
+  }, [dataVersion, history, sampleResult, saveKey, state]);
 
   useEffect(() => {
     if (!state?.result || !state.runId) return;
-    if (window.location.hostname.endsWith('.github.io')) return;
+    if (window.location.hostname !== 'screenranking.com') return;
 
     const submit = async () => {
       try {
@@ -786,8 +825,9 @@ export function MovieSorter({
         rank: String(group.rank),
       })),
     );
-    const showcaseMovies = rankedMovies.slice(0, 12);
-    const remainingMovies = rankedMovies.slice(12);
+    const showcaseMovies = rankedMovies.slice(0, SHOWCASE_COUNT);
+    const remainingMovies = rankedMovies.slice(SHOWCASE_COUNT);
+    const shareCount = Math.min(20, rankedMovies.length);
     return (
       <main className="site-shell results-view">
         <header className="site-header">
@@ -822,7 +862,8 @@ export function MovieSorter({
               onClick={openShareCard}
               disabled={!state.result.length}
             >
-              <Share2 aria-hidden="true" /> Share Top 20
+              <Share2 aria-hidden="true" />{' '}
+              {shareCount ? `Share Top ${shareCount}` : 'Share ranking'}
             </Button>
             <Button
               size="lg"
@@ -844,34 +885,58 @@ export function MovieSorter({
         </section>
 
         <section className="ranking-board" aria-label="Complete movie ranking">
-          <ol className="ranking-showcase">
-            {showcaseMovies.map(({ movie, rank }) => (
-              <li className="ranking-card" key={movie.id}>
-                <Image
-                  src={movie.poster}
-                  alt=""
-                  width={220}
-                  height={330}
-                  unoptimized
-                  loading="lazy"
-                />
-                <div className="ranking-card-copy">
-                  <span className="showcase-rank">{rank}</span>
-                  <span className="showcase-title">{movie.title}</span>
-                </div>
-              </li>
-            ))}
-          </ol>
+          {tasteProfile && <TasteProfileCard profile={tasteProfile} />}
+          {showcaseMovies.length > 0 && (
+            <>
+              <h2 className="ranking-section-title" id="ranking-showcase-title">
+                Top {showcaseMovies.length}
+              </h2>
+              <ol
+                className={`ranking-showcase${showcaseMovies.length === SHOWCASE_COUNT ? ' ranking-showcase-full' : ''}`}
+                aria-labelledby="ranking-showcase-title"
+              >
+                {showcaseMovies.map(({ movie, rank }) => (
+                  <li
+                    className="ranking-card"
+                    key={movie.id}
+                    title={movie.title}
+                  >
+                    <Image
+                      src={movie.poster}
+                      alt={movie.title}
+                      width={rank === '1' ? 500 : 220}
+                      height={rank === '1' ? 750 : 330}
+                      unoptimized
+                      loading={rank === '1' ? 'eager' : 'lazy'}
+                    />
+                    <span className="showcase-rank">{rank}</span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
 
           {remainingMovies.length > 0 && (
-            <ol className="ranking-columns" start={13}>
-              {remainingMovies.map(({ movie, rank }) => (
-                <li className="ranking-compact-row" key={movie.id}>
-                  <span className="compact-rank">{rank}</span>
-                  <span className="compact-title">{movie.title}</span>
-                </li>
-              ))}
-            </ol>
+            <>
+              <h2
+                className="ranking-section-title"
+                id="ranking-remaining-title"
+              >
+                The rest of your ranking
+              </h2>
+              <ol
+                className="ranking-columns"
+                start={SHOWCASE_COUNT + 1}
+                aria-labelledby="ranking-remaining-title"
+              >
+                {remainingMovies.map(({ movie, rank }) => (
+                  <li className="ranking-compact-row" key={movie.id}>
+                    <span className="compact-rank">{rank}</span>
+                    <span className="compact-title">{movie.title}</span>
+                  </li>
+                ))}
+              </ol>
+            </>
           )}
 
           {unseenMovies.length > 0 && (
@@ -881,6 +946,7 @@ export function MovieSorter({
                 <h2 id="unseen-title">Haven’t seen</h2>
                 <span>{unseenMovies.length}</span>
               </div>
+              {tasteProfile && <UnseenPicks picks={tasteProfile.picks} />}
               <ul className="unseen-results-list">
                 {unseenMovies.map((movie) => (
                   <li key={movie.id}>{movie.title}</li>
@@ -891,24 +957,26 @@ export function MovieSorter({
         </section>
 
         <footer className="results-footer">
-          <p>
-            Completed rankings contribute to anonymous community stats. No
-            account or personal details are collected.
-          </p>
-          <Button variant="ghost" onClick={reset}>
-            <RotateCcw aria-hidden="true" /> New sort
-          </Button>
+          {!sampleResult && (
+            <p>
+              Completed rankings contribute to anonymous community stats. No
+              account or personal details are collected.
+            </p>
+          )}
+          {!sampleResult && (
+            <Button variant="ghost" onClick={reset}>
+              <RotateCcw aria-hidden="true" /> New sort
+            </Button>
+          )}
         </footer>
 
         <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
           <DialogContent className="share-card-dialog">
             <DialogHeader>
-              <DialogTitle>
-                Your Top {Math.min(20, state.result.length)}
-              </DialogTitle>
+              <DialogTitle>Your Top {shareCount}</DialogTitle>
               <DialogDescription>
-                A story-sized card with your top posters and the rest of your
-                ranking, up to twenty.
+                A story-sized card with up to five posters, up to twenty ranked
+                movies, and a short taste profile at the bottom when available.
               </DialogDescription>
             </DialogHeader>
 
