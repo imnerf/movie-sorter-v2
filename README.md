@@ -15,6 +15,11 @@ Each entry needs a title, release year, and TMDB poster URL. Nerf’s list gener
 
 Add or remove entries in that array, then update `dataVersion` on the relevant sorter page. Changing the version prevents an older saved sort from being loaded against a different pool.
 
+The Television pool and its `dataVersion` live in `app/data/television.ts`.
+Screen Test uses the edition selected by `activeEdition` in
+`app/screen-test/questions.ts`. Change the edition ID when releasing a new set
+so returning players can take the new quiz in the same browser.
+
 ## Local development
 
 ```bash

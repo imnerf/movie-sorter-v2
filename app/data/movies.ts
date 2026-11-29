@@ -1,3 +1,5 @@
+export const personalListName = 'Nerf’s Personal List';
+
 export type Movie = {
   id: string;
   title: string;

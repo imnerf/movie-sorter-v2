@@ -190,6 +190,7 @@ export function TasteProfileLab() {
         saveKey="screen-ranking-lab"
         dataVersion="lab"
         listLabel="Results preview"
+        shareListName={personal ? 'Nerf’s Personal List' : 'Fan Favorites'}
         heroImages={{ left: '', right: '' }}
         sampleResult={{
           result: [...rankedIds, ...remainingIds],

@@ -339,6 +339,7 @@ function drawHeader(
   rankedCount: number,
   unseenCount: number,
   decisionCount: number,
+  titleKind: 'movie' | 'show',
   compact = false,
 ) {
   const margin = compact ? 64 : 90;
@@ -367,7 +368,11 @@ function drawHeader(
   context.textAlign = 'left';
   context.fillStyle = COLORS.foreground;
   context.font = `400 ${compact ? 62 : 88}px ${WORDMARK_FONT}`;
-  context.fillText('MY MOVIE RANKING', margin, compact ? 229 : 288);
+  context.fillText(
+    titleKind === 'show' ? 'MY TV RANKING' : 'MY MOVIE RANKING',
+    margin,
+    compact ? 229 : 288,
+  );
 }
 
 function drawListItem(
@@ -445,12 +450,14 @@ export async function createTopTwentyCard({
   unseenCount,
   decisionCount,
   tasteProfile,
+  titleKind = 'movie',
 }: {
   ranking: ExportRankingItem[];
   listName: string;
   unseenCount: number;
   decisionCount: number;
   tasteProfile?: { title: string; description: string } | null;
+  titleKind?: 'movie' | 'show';
 }) {
   if (!ranking.length) throw new Error('A ranking is required');
   await readyFonts();
@@ -470,6 +477,7 @@ export async function createTopTwentyCard({
       ranking.length,
       unseenCount,
       decisionCount,
+      titleKind,
       true,
     );
 
@@ -564,11 +572,13 @@ export async function createFullRankingCard({
   unseenMovies,
   listName,
   decisionCount,
+  titleKind = 'movie',
 }: {
   ranking: ExportRankingItem[];
   unseenMovies: Movie[];
   listName: string;
   decisionCount: number;
+  titleKind?: 'movie' | 'show';
 }) {
   if (!ranking.length) throw new Error('A ranking is required');
   await readyFonts();
@@ -596,6 +606,7 @@ export async function createFullRankingCard({
       ranking.length,
       unseenMovies.length,
       decisionCount,
+      titleKind,
     );
 
     const margin = 90;

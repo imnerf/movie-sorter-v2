@@ -1,9 +1,10 @@
 import Image from 'next/image';
-import { ArrowRight, Film, Sparkles, Tv } from 'lucide-react';
+import { ArrowRight, Clapperboard, Film, Sparkles, Tv } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark';
-import { movies } from '@/app/data/movies';
+import { movies, personalListName } from '@/app/data/movies';
+import { television } from '@/app/data/television';
 
 const ASSET_PREFIX = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
@@ -139,6 +140,9 @@ export default function ScreenRankingHome() {
         <a href={`${ASSET_PREFIX}/`} aria-label="Screen Ranking home">
           <ScreenRankingWordmark />
         </a>
+        {process.env.NEXT_PUBLIC_SCREENRANKING_STAGING === '1' && (
+          <a href="/lab">Staging lab</a>
+        )}
         <a
           href="https://github.com/imnerf/movie-sorter-v2"
           target="_blank"
@@ -150,25 +154,22 @@ export default function ScreenRankingHome() {
 
       <section className="ranking-home-content" aria-labelledby="home-title">
         <div className="ranking-home-intro">
-          <p className="eyebrow">Head-to-head sorting games</p>
-          <h1 id="home-title">What do you want to rank?</h1>
+          <h1 id="home-title">What are you playing?</h1>
           <p>
-            Choose between two at a time. Finish with a list that is entirely
-            your own.
+            Rank your favorite movies and shows, or put your film knowledge to the test.
           </p>
         </div>
 
-        <div className="sorter-shelf" aria-label="Available ranking games">
+        <nav className="sorter-shelf" aria-label="Screen Ranking games">
           <a
             className="sorter-tile sorter-tile--active"
             href={`${ASSET_PREFIX}/movies/fan-favorites/`}
           >
             <div className="sorter-tile-topline">
-              <span>Now playing</span>
+              <span className="sorter-count">90 films</span>
               <Sparkles aria-hidden="true" />
             </div>
             <div>
-              <p className="sorter-count">90 films</p>
               <h2>Fan Favorites</h2>
               <p>
                 Blockbusters, modern favorites, enduring classics, and the
@@ -182,40 +183,58 @@ export default function ScreenRankingHome() {
 
           <a
             className="sorter-tile sorter-tile--active"
-            href={`${ASSET_PREFIX}/movies/nerfs-list`}
+            href={`${ASSET_PREFIX}/television`}
           >
             <div className="sorter-tile-topline">
-              <span>Now playing</span>
-              <Film aria-hidden="true" />
+              <span className="sorter-count">{television.items.length} shows</span>
+              <Tv aria-hidden="true" />
             </div>
             <div>
-              <p className="sorter-count">130 films</p>
-              <h2>Nerf’s Movie List</h2>
-              <p>
-                A personal pool shaped by what I’ve seen and loved: modern
-                favorites, international landmarks, and established classics.
-              </p>
+              <h2>{television.name}</h2>
+              <p>{television.description}</p>
             </div>
             <span className="sorter-cta">
               Start ranking <ArrowRight aria-hidden="true" />
             </span>
           </a>
 
-          <article className="sorter-tile sorter-tile--soon">
+          <a
+            className="sorter-tile sorter-tile--active"
+            href={`${ASSET_PREFIX}/screen-test`}
+          >
             <div className="sorter-tile-topline">
-              <span>On the slate</span>
-              <Tv aria-hidden="true" />
+              <span className="sorter-count">5 questions</span>
+              <Clapperboard aria-hidden="true" />
             </div>
             <div>
-              <p className="sorter-count">Series edition</p>
-              <h2>Television</h2>
+              <h2>Screen Test</h2>
+              <p>A timed film quiz with 25 seconds to answer each question.</p>
+            </div>
+            <span className="sorter-cta">
+              Play trivia <ArrowRight aria-hidden="true" />
+            </span>
+          </a>
+
+          <a
+            className="sorter-tile sorter-tile--active"
+            href={`${ASSET_PREFIX}/movies/nerfs-list`}
+          >
+            <div className="sorter-tile-topline">
+              <span className="sorter-count">{movies.length} films</span>
+              <Film aria-hidden="true" />
+            </div>
+            <div>
+              <h2>{personalListName}</h2>
               <p>
-                The shows you finished, rewatched, and never stopped quoting.
+                A personal pool shaped by what I’ve seen and loved, from modern
+                favorites to international landmarks and established classics.
               </p>
             </div>
-            <span className="sorter-status">Coming soon</span>
-          </article>
-        </div>
+            <span className="sorter-cta">
+              Start ranking <ArrowRight aria-hidden="true" />
+            </span>
+          </a>
+        </nav>
       </section>
 
       <footer className="ranking-home-footer">

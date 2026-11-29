@@ -166,20 +166,29 @@ export function MovieSorter({
   saveKey,
   dataVersion,
   listLabel,
+  shareListName = listLabel,
   heroImages,
   sampleResult,
+  titleKind = 'movie',
+  preview = false,
 }: {
   movies: Movie[];
-  sorterId: 'nerfs-movie-list' | 'fan-favorites';
+  sorterId: string;
   saveKey: string;
   dataVersion: string;
   listLabel: string;
+  shareListName?: string;
   sampleResult?: Pick<SortState, 'result' | 'unseen' | 'decisions'>;
+  titleKind?: 'movie' | 'show';
+  preview?: boolean;
   heroImages: {
     left: string;
     right: string;
   };
 }) {
+  const hasMovieInsights = titleKind === 'movie' && !preview;
+  const homeHref = preview ? '/lab' : `${ASSET_PREFIX}/`;
+  const homeLabel = preview ? 'Back to staging lab' : 'Screen Ranking home';
   const [state, setState] = useState<SortState | null>(() =>
     sampleResult
       ? {
@@ -244,13 +253,13 @@ export function MovieSorter({
   );
   const tasteProfile = useMemo(
     () =>
-      state?.result
+      state?.result && hasMovieInsights
         ? buildTasteProfile(
             exportRanking.map(({ movie }) => movie),
             unseenMovies,
           )
         : null,
-    [exportRanking, state?.result, unseenMovies],
+    [exportRanking, hasMovieInsights, state?.result, unseenMovies],
   );
   const isComplete = state?.result != null;
 
@@ -258,8 +267,6 @@ export function MovieSorter({
     if (isComplete && !sampleResult) window.scrollTo(0, 0);
   }, [isComplete, sampleResult]);
 
-  const shareListName =
-    sorterId === 'fan-favorites' ? 'Fan Favorites' : "Nerf's Movie List";
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(null), 2200);
@@ -405,6 +412,7 @@ export function MovieSorter({
         unseenCount: unseenMovies.length,
         decisionCount: state.decisions,
         tasteProfile,
+        titleKind,
       });
       setShareCard({ blob, previewUrl: URL.createObjectURL(blob) });
     } catch {
@@ -420,6 +428,7 @@ export function MovieSorter({
     shareListName,
     state,
     tasteProfile,
+    titleKind,
     unseenMovies.length,
   ]);
 
@@ -466,6 +475,7 @@ export function MovieSorter({
         unseenMovies,
         listName: shareListName,
         decisionCount: state.decisions,
+        titleKind,
       });
       downloadRankingImage(blob, `screen-ranking-${sorterId}-complete.png`);
       setNotice('Full ranking downloaded');
@@ -480,6 +490,7 @@ export function MovieSorter({
     shareListName,
     sorterId,
     state,
+    titleKind,
     unseenMovies,
   ]);
 
@@ -546,8 +557,8 @@ export function MovieSorter({
       await context.registerTool(
         {
           name: 'start_movie_sort',
-          title: 'Start movie sort',
-          description: `Start a fresh head-to-head ranking of all ${movies.length} movies.`,
+          title: `Start ${titleKind} sort`,
+          description: `Start a fresh head-to-head ranking of all ${movies.length} ${titleKind}s.`,
           inputSchema: {
             type: 'object',
             properties: {},
@@ -568,9 +579,8 @@ export function MovieSorter({
       await context.registerTool(
         {
           name: 'choose_movie_in_current_battle',
-          title: 'Choose a movie',
-          description:
-            'Choose the left or right movie, or remove one or both unseen movies from the ranking.',
+          title: `Choose a ${titleKind}`,
+          description: `Choose the left or right ${titleKind}, or remove one or both unseen titles from the ranking.`,
           inputSchema: {
             type: 'object',
             properties: {
@@ -591,7 +601,7 @@ export function MovieSorter({
           annotations: { readOnlyHint: false, untrustedContentHint: false },
           execute: async (input) => {
             if (!state || state.result || !state.left || !state.right) {
-              throw new Error('No active movie battle. Start a sort first.');
+              throw new Error(`No active ${titleKind} battle. Start a sort first.`);
             }
             const value = (input as { choice?: unknown })?.choice;
             if (
@@ -620,7 +630,7 @@ export function MovieSorter({
 
     void register().catch(() => undefined);
     return () => lifecycle.abort();
-  }, [choose, movies.length, startSorting, state]);
+  }, [choose, movies.length, startSorting, state, titleKind]);
 
   useEffect(() => {
     if (sampleResult) return;
@@ -638,7 +648,7 @@ export function MovieSorter({
   }, [dataVersion, history, sampleResult, saveKey, state]);
 
   useEffect(() => {
-    if (!state?.result || !state.runId) return;
+    if (!hasMovieInsights || !state?.result || !state.runId) return;
     if (window.location.hostname !== 'screenranking.com') return;
 
     const submit = async () => {
@@ -666,16 +676,16 @@ export function MovieSorter({
     };
 
     void submit();
-  }, [dataVersion, movies.length, sorterId, state]);
+  }, [dataVersion, hasMovieInsights, movies.length, sorterId, state]);
 
   if (!state) {
     return (
       <main className="site-shell home-view">
         <header className="site-header">
           <a
-            href={`${ASSET_PREFIX}/`}
+            href={homeHref}
             className="wordmark"
-            aria-label="Screen Ranking home"
+            aria-label={homeLabel}
           >
             <ScreenRankingWordmark />
           </a>
@@ -702,13 +712,13 @@ export function MovieSorter({
               Find your favorite.
             </h1>
             <p className="hero-intro">
-              Work through a series of head-to-head movie battles. Your choices
+              Work through a series of head-to-head {titleKind} battles. Your choices
               become a ranked list that is entirely your own.
             </p>
             <div className="hero-actions">
               <Button className="start-button" size="lg" onClick={startSorting}>
                 <Play aria-hidden="true" fill="currentColor" />
-                Start with {movies.length} movies
+                Start with {movies.length} {titleKind}s
               </Button>
               {hasSave && (
                 <Button
@@ -722,7 +732,7 @@ export function MovieSorter({
               )}
             </div>
             <p className="hero-hint">
-              Pick the film you prefer. Mark anything you haven’t seen and it
+              Pick the {titleKind} you prefer. Mark anything you haven’t seen and it
               won’t be ranked.
             </p>
           </div>
@@ -736,7 +746,7 @@ export function MovieSorter({
           <div>
             <span>01</span>
             <h2>Make the call</h2>
-            <p>Choose left or right. Remove unseen films with one tap.</p>
+            <p>Choose left or right. Remove unseen titles with one tap.</p>
           </div>
           <div>
             <span>02</span>
@@ -746,7 +756,7 @@ export function MovieSorter({
           <div>
             <span>03</span>
             <h2>Get the list</h2>
-            <p>Finish with every film you’ve seen ranked from favorite down.</p>
+            <p>Finish with every {titleKind} you’ve seen ranked from favorite down.</p>
           </div>
         </section>
 
@@ -812,7 +822,9 @@ export function MovieSorter({
               TMDB.
             </p>
           </div>
-          <p className="last-updated">Latest update · September 15, 2026</p>
+          {hasMovieInsights && (
+            <p className="last-updated">Latest update · September 15, 2026</p>
+          )}
         </footer>
       </main>
     );
@@ -832,9 +844,9 @@ export function MovieSorter({
       <main className="site-shell results-view">
         <header className="site-header">
           <a
-            href={`${ASSET_PREFIX}/`}
+            href={homeHref}
             className="wordmark"
-            aria-label="Return to Screen Ranking home"
+            aria-label={homeLabel}
           >
             <ScreenRankingWordmark />
           </a>
@@ -884,7 +896,7 @@ export function MovieSorter({
           </div>
         </section>
 
-        <section className="ranking-board" aria-label="Complete movie ranking">
+        <section className="ranking-board" aria-label={`Complete ${titleKind} ranking`}>
           {tasteProfile && <TasteProfileCard profile={tasteProfile} />}
           {showcaseMovies.length > 0 && (
             <>
@@ -957,7 +969,7 @@ export function MovieSorter({
         </section>
 
         <footer className="results-footer">
-          {!sampleResult && (
+          {!sampleResult && hasMovieInsights && (
             <p>
               Completed rankings contribute to anonymous community stats. No
               account or personal details are collected.
@@ -976,7 +988,7 @@ export function MovieSorter({
               <DialogTitle>Your Top {shareCount}</DialogTitle>
               <DialogDescription>
                 A story-sized card with up to five posters, up to twenty ranked
-                movies, and a short taste profile at the bottom when available.
+                {titleKind}s{hasMovieInsights && ', and a short taste profile when available'}.
               </DialogDescription>
             </DialogHeader>
 
@@ -1033,9 +1045,9 @@ export function MovieSorter({
     <main className="site-shell sorting-view">
       <header className="sort-header">
         <a
-          href={`${ASSET_PREFIX}/`}
+          href={homeHref}
           className="wordmark"
-          aria-label="Return to Screen Ranking home"
+          aria-label={homeLabel}
         >
           <ScreenRankingWordmark />
         </a>
@@ -1075,7 +1087,7 @@ export function MovieSorter({
       <section className="battle-stage" aria-labelledby="battle-title">
         <div className="battle-heading">
           <p className="eyebrow">Head to head</p>
-          <h1 id="battle-title">Which movie do you prefer?</h1>
+          <h1 id="battle-title">Which {titleKind} do you prefer?</h1>
         </div>
 
         <div className="battle-grid-wrap">
