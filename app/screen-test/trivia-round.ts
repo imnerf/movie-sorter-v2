@@ -9,6 +9,7 @@ export type Round = {
   index: number;
   deadline: number;
   attempts: Attempt[];
+  questionRevision?: 2;
 };
 
 export function restoreRound(raw: string | null, count: number): Round | null {
@@ -21,6 +22,7 @@ export function restoreRound(raw: string | null, count: number): Round | null {
       value.index >= 0 &&
       value.index <= count &&
       Number.isFinite(value.deadline) &&
+      (value.questionRevision === undefined || value.questionRevision === 2) &&
       Array.isArray(value.attempts) &&
       (value.attempts.length === value.index ||
         (value.index < count && value.attempts.length === value.index + 1)) &&

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { activeEdition, activeQuestions, answerKey, answerLabel, catalog, normalizeTitle, questionSeconds } from './questions';
+import { activeEdition, activeQuestions, answerKey, answerLabel, catalog, normalizeTitle, originalQuestions, questionSeconds } from './questions';
 import type { Answer, Question } from './questions';
 import { recordAttempt, restoreRound } from './trivia-round';
 import type { Attempt, Round } from './trivia-round';
@@ -141,9 +141,8 @@ function RoundResults({ questions, attempts, onRetake }: {
 }
 
 export function ScreenTest() {
-  const questions = activeQuestions;
   const storageKey = `screen-ranking:screen-test:${activeEdition}`;
-  const total = questions.length;
+  const total = activeQuestions.length;
   const [round, setRound] = useState<Round | null>(null);
   const [ready, setReady] = useState(false);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -151,6 +150,7 @@ export function ScreenTest() {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Answer>();
   const [error, setError] = useState('');
+  const questions = round && !round.questionRevision ? originalQuestions : activeQuestions;
   const question = round ? questions[round.index] : undefined;
   const attempt = round?.attempts[round.index];
   const deadline = round && question && !attempt ? round.deadline : null;
@@ -216,7 +216,7 @@ export function ScreenTest() {
     setError('');
     updateRound((current) => {
       if (!current) {
-        return index === 0 ? { index: 0, attempts: [], deadline: Date.now() + questionMs } : null;
+        return index === 0 ? { index: 0, attempts: [], deadline: Date.now() + questionMs, questionRevision: 2 } : null;
       }
       if (current.index !== index - 1 || current.attempts.length !== index) return current;
       return { ...current, index, deadline: Date.now() + questionMs };

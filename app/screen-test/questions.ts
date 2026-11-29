@@ -28,6 +28,32 @@ export const questionSeconds = 25;
 const film = (title: string, year: number, ...aliases: string[]): Answer => ({ title, year, aliases });
 const person = (title: string): Answer => ({ title });
 
+const originalBestPictureQuestion: Question = {
+  kind: 'movie',
+  prompt: 'Which 2006 film won Best Picture at the 2007 Oscars?',
+  answers: [film('The Departed', 2006)],
+  explanation: 'The film also earned Martin Scorsese his first Oscar for directing.',
+};
+
+const expandedBestPictureQuestion: Question = {
+  kind: 'movie',
+  prompt: 'Name a film that won Best Picture at an Oscars ceremony from 2000 through 2010.',
+  answers: [
+    film('American Beauty', 1999),
+    film('Gladiator', 2000),
+    film('A Beautiful Mind', 2001),
+    film('Chicago', 2002),
+    film('The Lord of the Rings: The Return of the King', 2003, 'Return of the King'),
+    film('Million Dollar Baby', 2004),
+    film('Crash', 2005),
+    film('The Departed', 2006),
+    film('No Country for Old Men', 2007),
+    film('Slumdog Millionaire', 2008),
+    film('The Hurt Locker', 2008, 'The Hurt Locker 2009', 'Hurt Locker 2009'),
+  ],
+  explanation: 'The range refers to the ceremony years. American Beauty won in 2000 and The Hurt Locker won in 2010.',
+};
+
 const editions = {
   '2026-11-27': [
     {
@@ -36,12 +62,7 @@ const editions = {
       answers: ['Sean Connery', 'George Lazenby', 'Roger Moore', 'Timothy Dalton', 'Pierce Brosnan', 'Daniel Craig'].map(person),
       explanation: 'Six actors have played Bond in the Eon film series.',
     },
-    {
-      kind: 'movie',
-      prompt: 'Which 2006 film won Best Picture at the 2007 Oscars?',
-      answers: [film('The Departed', 2006)],
-      explanation: 'The film also earned Martin Scorsese his first Oscar for directing.',
-    },
+    expandedBestPictureQuestion,
     {
       kind: 'movie',
       prompt: 'Name a feature film directed by Christopher Nolan that features both Tom Hardy and Cillian Murphy.',
@@ -123,6 +144,9 @@ const editions = {
 // Switch to a different edition ID when its questions are ready to release.
 export const activeEdition: keyof typeof editions = '2026-11-27';
 export const activeQuestions: readonly Question[] = editions[activeEdition];
+export const originalQuestions = activeQuestions.map((question) =>
+  question === expandedBestPictureQuestion ? originalBestPictureQuestion : question,
+);
 
 const questions = Object.values(editions).flat();
 const collect = (answers: readonly Answer[]) => [...new Map(answers.map((answer) => [
