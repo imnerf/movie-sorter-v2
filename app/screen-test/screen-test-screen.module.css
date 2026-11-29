@@ -1,0 +1,331 @@
+.screen {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background: #07090a;
+}
+
+.backdrop {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #07090ab3, transparent 22%, transparent 76%, #07090aa6),
+    linear-gradient(90deg, #07090a26, #07090abf 38%, #07090abf 64%, #07090a29);
+  content: '';
+}
+
+.booth {
+  --crt-artwork: var(--crt-desktop-artwork);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, 191.2svh);
+  aspect-ratio: 1.912;
+  transform: translate(-50%, -50%);
+}
+
+.booth picture,
+.booth img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lightSpill,
+.dust {
+  position: absolute;
+  inset: 0;
+}
+
+.dust {
+  z-index: 1;
+  mask-image: radial-gradient(ellipse at 51% 48%, black 34%, #0009 74%, transparent);
+}
+
+.lightSpill {
+  --lamp-at: 50.5% 6%;
+  --left-crt-at: 14% 34%;
+  --right-crt-at: 86% 30%;
+  --red-light-at: 94% 13%;
+  background:
+    radial-gradient(ellipse 20% 5% at var(--right-crt-at), #b4e0ed43, transparent 88%),
+    radial-gradient(ellipse 26% 35% at var(--right-crt-at), #5bc8d65c, transparent 83%),
+    radial-gradient(ellipse 22% 33% at var(--left-crt-at), #61b7d54d, transparent 82%),
+    radial-gradient(ellipse 19% 43% at var(--red-light-at), #bc302b63, transparent 82%),
+    radial-gradient(ellipse 15% 13% at var(--lamp-at), #ffd3a85c, #d9a06c20 42%, transparent 80%);
+  mix-blend-mode: screen;
+}
+
+.lightSpill::before {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 151deg at var(--lamp-at), transparent, #e8c29524 12deg, #ffdda76e 28deg, #ddac7132 44deg, transparent 58deg);
+  mask-image: radial-gradient(ellipse 26% 60% at var(--lamp-at), black, #000a 46%, transparent 88%);
+  filter: blur(11px);
+  content: '';
+}
+
+.dustMote {
+  position: absolute;
+  width: var(--dust-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e3d7b9;
+  box-shadow: 0 0 3px #c6ddeca0;
+  opacity: var(--dust-opacity);
+}
+
+.dustMote:nth-child(3n) {
+  background: #bed4df;
+}
+
+.dustMote:nth-child(7n + 1) {
+  filter: blur(0.55px);
+}
+
+.interference {
+  position: absolute;
+  top: calc(var(--y) * 1%);
+  left: calc(var(--x) * 1%);
+  display: none;
+  width: calc(var(--w) * 1%);
+  height: calc(var(--h) * 1%);
+  overflow: hidden;
+  border-radius: 13%;
+  opacity: 0;
+}
+
+.interference::before,
+.interference::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.interference::before {
+  background-image: var(--crt-artwork);
+  background-position:
+    calc(var(--x) * 100% / (100 - var(--w)))
+    calc(var(--y) * 100% / (100 - var(--h)));
+  background-size: calc(10000% / var(--w)) calc(10000% / var(--h));
+  clip-path: polygon(0 18%, 100% 18%, 100% 42%, 0 42%, 0 59%, 100% 59%, 100% 78%, 0 78%);
+}
+
+.interference::after {
+  inset-inline: -8%;
+  background:
+    linear-gradient(0deg, transparent 24%, #0c1d25 24% 33%, transparent 33% 58%, #aec4cb 58% 61%, transparent 61%),
+    repeating-linear-gradient(0deg, #b5cbd4 0 1px, transparent 1px 3px, #061319 3px 5px);
+  opacity: 0.27;
+}
+
+.colorSignal {
+  --x: 8.4;
+  --y: 22;
+  --w: 13.2;
+  --h: 21.7;
+}
+
+.snowSignal {
+  --x: 7.7;
+  --y: 49.7;
+  --w: 11.9;
+  --h: 18.9;
+}
+
+.scopeSignal {
+  --x: 76.5;
+  --y: 21.2;
+  --w: 14.6;
+  --h: 22.3;
+}
+
+.filmSignal {
+  --x: 76.2;
+  --y: 49.7;
+  --w: 14.3;
+  --h: 19.2;
+}
+
+.leftDetailSignal {
+  --x: 24.8;
+  --y: 54;
+  --w: 8.3;
+  --h: 13.5;
+}
+
+.rightDetailSignal {
+  --x: 67.4;
+  --y: 31.4;
+  --w: 5.8;
+  --h: 10.9;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.motionControl {
+  position: relative;
+  display: none;
+  width: 2.3rem;
+  height: 2.3rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: #101317;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.motionControl:hover,
+.motionControl:focus-within {
+  color: var(--foreground);
+}
+
+.motionControl:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.motionPause {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.motionControl span {
+  width: 0.55rem;
+  height: 0.72rem;
+  border-inline: 2px solid currentColor;
+}
+
+.motionPause:checked + span {
+  width: 0.64rem;
+  border: 0;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+@media (max-width: 47.99rem) and (orientation: portrait) {
+  .booth {
+    --crt-artwork: var(--crt-mobile-artwork);
+    width: max(100vw, 56.28svh);
+    aspect-ratio: 0.5628;
+  }
+
+  .backdrop::after {
+    background: linear-gradient(180deg, #07090a43, #07090a26 33%, #07090a66 55%, #07090a4d 78%, #07090a96);
+  }
+
+  .lightSpill {
+    --lamp-at: 85% 24%;
+    --left-crt-at: 20% 48%;
+    --right-crt-at: 77% 45%;
+    --red-light-at: 93% 34%;
+    opacity: 0.9;
+  }
+
+  .colorSignal {
+    --x: 11.8;
+    --y: 42.1;
+    --w: 24;
+    --h: 11.8;
+  }
+
+  .snowSignal {
+    --x: 14.3;
+    --y: 58;
+    --w: 21.2;
+    --h: 10.3;
+  }
+
+  .scopeSignal {
+    --x: 61.4;
+    --y: 41.8;
+    --w: 27.6;
+    --h: 11.8;
+  }
+
+  .filmSignal {
+    --x: 63;
+    --y: 57.6;
+    --w: 24;
+    --h: 10.8;
+  }
+
+  .leftDetailSignal {
+    --x: 45.6;
+    --y: 56.8;
+    --w: 10.3;
+    --h: 5.2;
+  }
+
+  .rightDetailSignal {
+    --x: 46;
+    --y: 45.8;
+    --w: 9.4;
+    --h: 4.7;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motionControl {
+    display: grid;
+  }
+
+  .interference {
+    display: block;
+    animation: interference var(--crt-burst-duration) ease-out both;
+  }
+
+  .interference::before {
+    animation: tracking-error var(--crt-burst-duration) steps(1, end) both;
+  }
+
+  .interference::after {
+    animation: tracking-error var(--crt-burst-duration) steps(2, end) reverse both;
+  }
+
+  .dustMote {
+    animation: dust-drift var(--dust-duration) var(--dust-offset) ease-in-out infinite alternate;
+  }
+
+  .screen:has(.motionPause:checked) .dustMote {
+    animation-play-state: paused;
+  }
+
+  .screen:has(.motionPause:checked) .interference {
+    display: none;
+  }
+}
+
+@keyframes dust-drift {
+  from { transform: translate(-9px, 8px); }
+  to { transform: translate(var(--dust-drift), -26px); }
+}
+
+@keyframes interference {
+  0%, 100% { opacity: 0; }
+  24% { opacity: 0.77; }
+  52% { opacity: 0.65; }
+}
+
+@keyframes tracking-error {
+  0% { transform: translate(-11%, -4%); }
+  24% { transform: translate(9%, 3%); }
+  43% { transform: translate(-7%, 0); }
+  68% { transform: translate(3%, 1%); }
+  100% { transform: none; }
+}

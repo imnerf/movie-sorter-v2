@@ -17,7 +17,7 @@ const presets: {
     fullRanking: true,
     ranked: [
       'Interstellar',
-      'Dune',
+      'Dune: Part Two',
       'Inception',
       'Oppenheimer',
       'The Dark Knight',
@@ -28,7 +28,7 @@ const presets: {
       'The Truman Show',
     ],
     unseen: [
-      'Dune: Part Two',
+      'Mad Max: Fury Road',
       'Arrival',
       'The Matrix',
       'The Green Mile',
@@ -49,7 +49,7 @@ const presets: {
   {
     label: 'Horror Head',
     ranked: ['The Shining', 'Hereditary', 'The Thing', 'Psycho', 'Alien'],
-    unseen: ['Get Out', 'The Silence of the Lambs', 'Barbie'],
+    unseen: ['Get Out', 'The Silence of the Lambs', 'Superbad'],
   },
   {
     label: 'Sci-Fi Purist over Nolan',
@@ -69,7 +69,7 @@ const presets: {
       'Inception',
       'Interstellar',
       'The Dark Knight',
-      'Dune',
+      'The Social Network',
     ],
     unseen: ['Arrival', 'Blade Runner 2049', 'Rocky'],
   },
@@ -140,7 +140,7 @@ const presets: {
   {
     label: 'Mixed favorites · no strong match',
     ranked: ['Whiplash', 'Toy Story', 'Casablanca', 'The Truman Show', 'Parasite'],
-    unseen: ['Avengers: Infinity War'],
+    unseen: ['Avengers: Endgame'],
   },
   {
     label: 'Too few watched movies',

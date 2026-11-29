@@ -1,8 +1,5 @@
 import type { Metadata } from 'next';
-import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark';
-import { ScreenTest } from './movie-trivia';
-
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+import { ScreenTestScreen } from './screen-test-screen';
 
 export const metadata: Metadata = {
   title: 'Screen Test — Screen Ranking',
@@ -11,14 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ScreenTestPage() {
-  return (
-    <>
-      <header className="site-header">
-        <a href={`${basePath}/`} aria-label="Screen Ranking home"><ScreenRankingWordmark /></a>
-      </header>
-      <main className="lab-trivia">
-        <ScreenTest />
-      </main>
-    </>
-  );
+  return <ScreenTestScreen />;
 }
