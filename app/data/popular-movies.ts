@@ -14,25 +14,11 @@ const additionalMovies: Movie[] = [
     poster: 'https://image.tmdb.org/t/p/w500/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg',
   },
   {
-    id: 'barbie-2023',
-    title: 'Barbie',
-    year: 2023,
-    poster:
-      'https://media.themoviedb.org/t/p/w500/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg',
-  },
-  {
     id: 'dead-poets-society-1989',
     title: 'Dead Poets Society',
     year: 1989,
     poster:
       'https://media.themoviedb.org/t/p/w500/tNvKkSnnn4Z6RCBThyK1gfCSSvv.jpg',
-  },
-  {
-    id: 'joker-2019',
-    title: 'Joker',
-    year: 2019,
-    poster:
-      'https://media.themoviedb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg',
   },
   {
     id: 'kill-bill-vol-1-2003',
@@ -47,13 +33,6 @@ const additionalMovies: Movie[] = [
     year: 2007,
     poster:
       'https://media.themoviedb.org/t/p/w500/t3vaWRPSf6WjDSamIkKDs1iQWna.jpg',
-  },
-  {
-    id: 'avengers-infinity-war-2018',
-    title: 'Avengers: Infinity War',
-    year: 2018,
-    poster:
-      'https://media.themoviedb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg',
   },
   {
     id: 'terminator-2-judgment-day-1991',
@@ -91,13 +70,6 @@ const additionalMovies: Movie[] = [
       'https://media.themoviedb.org/t/p/w500/vN5B5WgYscRGcQpVhHl6p9DDTP0.jpg',
   },
   {
-    id: 'star-wars-a-new-hope-1977',
-    title: 'Star Wars: A New Hope',
-    year: 1977,
-    poster:
-      'https://media.themoviedb.org/t/p/w500/fai0rspsNeJCS69wHNjOdWxcI7P.jpg',
-  },
-  {
     id: 'the-empire-strikes-back-1980',
     title: 'The Empire Strikes Back',
     year: 1980,
@@ -110,13 +82,6 @@ const additionalMovies: Movie[] = [
     year: 1995,
     poster:
       'https://media.themoviedb.org/t/p/w500/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg',
-  },
-  {
-    id: 'brokeback-mountain-2005',
-    title: 'Brokeback Mountain',
-    year: 2005,
-    poster:
-      'https://media.themoviedb.org/t/p/w500/aByfQOQBNa4CMFwIgq3QrqY2ZHh.jpg',
   },
   {
     id: 'jurassic-park-1993',
@@ -209,13 +174,36 @@ const additionalMovies: Movie[] = [
     poster:
       'https://media.themoviedb.org/t/p/w500/lGCEKlJo2CnWydQj7aamY7s1S7Q.jpg',
   },
+  {
+    id: 'the-big-lebowski-1998',
+    title: 'The Big Lebowski',
+    year: 1998,
+    poster: 'https://media.themoviedb.org/t/p/w500/3bv6WAp6BSxxYvB5ozKFUYuRA8C.jpg',
+  },
+  {
+    id: 'avengers-endgame-2019',
+    title: 'Avengers: Endgame',
+    year: 2019,
+    poster: 'https://media.themoviedb.org/t/p/w500/jtDv3lCnST0fZRvdYFwR5CVwK2x.jpg',
+  },
+  {
+    id: 'superbad-2007',
+    title: 'Superbad',
+    year: 2007,
+    poster: 'https://media.themoviedb.org/t/p/w500/ek8e8txUyUwd2BNqj6lFEerJfbq.jpg',
+  },
+  {
+    id: 'the-princess-bride-1987',
+    title: 'The Princess Bride',
+    year: 1987,
+    poster: 'https://media.themoviedb.org/t/p/w500/2FC9L9MrjBoGHYjYZjdWQdopVYb.jpg',
+  },
 ];
 
 const popularTitles = [
   'Interstellar',
   'Fight Club',
   'Parasite',
-  'Barbie',
   'La La Land',
   'Whiplash',
   'The Truman Show',
@@ -225,11 +213,8 @@ const popularTitles = [
   'Oppenheimer',
   'Eternal Sunshine of the Spotless Mind',
   'Get Out',
-  'Spider-Man: Into the Spider-Verse',
-  'Dune',
   'The Dark Knight',
   'Inception',
-  'Joker',
   'American Psycho',
   'Se7en',
   'The Wolf of Wall Street',
@@ -239,11 +224,9 @@ const popularTitles = [
   'Dune: Part Two',
   'Good Will Hunting',
   'The Grand Budapest Hotel',
-  'Black Swan',
   'Kill Bill: Vol. 1',
   'The Shining',
   'The Silence of the Lambs',
-  'Shutter Island',
   'Inglourious Basterds',
   'One Battle After Another',
   'The Godfather',
@@ -253,8 +236,6 @@ const popularTitles = [
   'Fantastic Mr. Fox',
   'Django Unchained',
   'The Shawshank Redemption',
-  'Avengers: Infinity War',
-  'The Lord of the Rings: The Fellowship of the Ring',
   'The Lord of the Rings: The Two Towers',
   'The Lord of the Rings: The Return of the King',
   'The Matrix',
@@ -269,12 +250,10 @@ const popularTitles = [
   'Arrival',
   'Back to the Future',
   'Goodfellas',
-  'Star Wars: A New Hope',
   'The Empire Strikes Back',
   'Prisoners',
   'WALL·E',
   'Toy Story',
-  'Brokeback Mountain',
   'Jurassic Park',
   'Jaws',
   'Alien',
@@ -302,6 +281,11 @@ const popularTitles = [
   "Ocean's Eleven",
   'The Lion King',
   'Casablanca',
+  'Mad Max: Fury Road',
+  'The Big Lebowski',
+  'Avengers: Endgame',
+  'Superbad',
+  'The Princess Bride',
 ] as const;
 
 const movieByTitle = new Map(

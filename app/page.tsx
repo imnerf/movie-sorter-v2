@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 
 import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark';
 import { movies, personalListName } from '@/app/data/movies';
+import { popularMovies } from '@/app/data/popular-movies';
 import { television } from '@/app/data/television';
 
 const ASSET_PREFIX = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -166,7 +167,7 @@ export default function ScreenRankingHome() {
             href={`${ASSET_PREFIX}/movies/fan-favorites/`}
           >
             <div className="sorter-tile-topline">
-              <span className="sorter-count">90 films</span>
+              <span className="sorter-count">{popularMovies.length} films</span>
               <Sparkles aria-hidden="true" />
             </div>
             <div>
@@ -239,7 +240,7 @@ export default function ScreenRankingHome() {
 
       <footer className="ranking-home-footer">
         <span>Screen Ranking</span>
-        <span>Powered by personal taste and difficult choices.</span>
+        <span>Hundreds of matchups. Zero right answers.</span>
       </footer>
     </main>
   );

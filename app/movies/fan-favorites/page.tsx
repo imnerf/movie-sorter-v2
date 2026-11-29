@@ -7,7 +7,8 @@ export default function FanFavoritesMovieSorterPage() {
       movies={popularMovies}
       sorterId="fan-favorites"
       saveKey="screen-ranking-fan-favorites-progress"
-      dataVersion="2026-09-15-fan-favorites-unseen-1"
+      dataVersion="2026-11-29-fan-favorites-85"
+      lastUpdated="November 29, 2026"
       listLabel="The movies everybody knows"
       shareListName="Fan Favorites"
       heroImages={{

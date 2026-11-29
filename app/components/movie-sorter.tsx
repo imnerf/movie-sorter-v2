@@ -165,6 +165,7 @@ export function MovieSorter({
   sorterId,
   saveKey,
   dataVersion,
+  lastUpdated = 'September 15, 2026',
   listLabel,
   shareListName = listLabel,
   heroImages,
@@ -176,6 +177,7 @@ export function MovieSorter({
   sorterId: string;
   saveKey: string;
   dataVersion: string;
+  lastUpdated?: string;
   listLabel: string;
   shareListName?: string;
   sampleResult?: Pick<SortState, 'result' | 'unseen' | 'decisions'>;
@@ -823,7 +825,7 @@ export function MovieSorter({
             </p>
           </div>
           {hasMovieInsights && (
-            <p className="last-updated">Latest update · September 15, 2026</p>
+            <p className="last-updated">Latest update · {lastUpdated}</p>
           )}
         </footer>
       </main>
