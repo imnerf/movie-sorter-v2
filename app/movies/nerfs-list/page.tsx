@@ -7,7 +7,8 @@ export default function PersonalMovieSorterPage() {
       movies={movies}
       sorterId="nerfs-movie-list"
       saveKey="movie-sorter-progress-v2"
-      dataVersion="2026-09-15-personal-130-unseen-1"
+      dataVersion="2026-11-29-personal-100"
+      lastUpdated="November 29, 2026"
       listLabel={personalListName}
       heroImages={{
         left: 'https://image.tmdb.org/t/p/original/8NJpmxMewkXsBRiXRxZf5GmTXrv.jpg',

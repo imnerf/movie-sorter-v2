@@ -14,8 +14,8 @@ type MovieSeed = {
   opts: Record<string, never>;
 };
 
-// Add, remove, or reorder movies in this single list. Poster URLs use TMDB's CDN.
-const movieSeeds: MovieSeed[] = [
+// The personal sorter uses these films in this order. Poster URLs use TMDB's CDN.
+const personalMovieSeeds: MovieSeed[] = [
   {
     name: 'Parasite',
     year: 2019,
@@ -149,12 +149,6 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'Dunkirk',
-    year: 2017,
-    img: 'https://image.tmdb.org/t/p/w500/b4Oe15CGLL61Ped0RAS9JpqdmCt.jpg',
-    opts: {},
-  },
-  {
     name: 'Moonlight',
     year: 2016,
     img: 'https://image.tmdb.org/t/p/w500/rcICfiL9fvwRjoWHxW8QeroLYrJ.jpg',
@@ -164,18 +158,6 @@ const movieSeeds: MovieSeed[] = [
     name: '2001: A Space Odyssey',
     year: 1968,
     img: 'https://image.tmdb.org/t/p/w500/ve72VxNqjGM69Uky4WTo2bK6rfq.jpg',
-    opts: {},
-  },
-  {
-    name: "It's a Wonderful Life",
-    year: 1946,
-    img: 'https://image.tmdb.org/t/p/original/bSqt9rhDZx1Q7UZ86dBPKdNomp2.jpg',
-    opts: {},
-  },
-  {
-    name: '1917',
-    year: 2019,
-    img: 'https://image.tmdb.org/t/p/w500/iZf0KyrE25z1sage4SYFLCCrMi9.jpg',
     opts: {},
   },
   {
@@ -269,12 +251,6 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'Requiem for a Dream',
-    year: 2000,
-    img: 'https://image.tmdb.org/t/p/w500/nOd6vjEmzCT0k4VYqsA2hwyi87C.jpg',
-    opts: {},
-  },
-  {
     name: 'The Prestige',
     year: 2006,
     img: 'https://image.tmdb.org/t/p/w500/bdN3gXuIZYaJP7ftKK2sU0nPtEA.jpg',
@@ -311,12 +287,6 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'Once Upon a Time in Hollywood',
-    year: 2019,
-    img: 'https://image.tmdb.org/t/p/original/8j58iEBw9pOXFD2L0nt0ZXeHviB.jpg',
-    opts: {},
-  },
-  {
     name: 'City of God',
     year: 2002,
     img: 'https://image.tmdb.org/t/p/w500/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg',
@@ -332,12 +302,6 @@ const movieSeeds: MovieSeed[] = [
     name: 'Children of Men',
     year: 2006,
     img: 'https://image.tmdb.org/t/p/original/8Xgvmx7WWc7Z9Ws9RAYk7uya2kh.jpg',
-    opts: {},
-  },
-  {
-    name: "Pan's Labyrinth",
-    year: 2006,
-    img: 'https://image.tmdb.org/t/p/w500/2VVhikIxoztAXEDQZLOdtBsu6vf.jpg',
     opts: {},
   },
   {
@@ -371,21 +335,9 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: "One Flew Over the Cuckoo's Nest",
-    year: 1975,
-    img: 'https://image.tmdb.org/t/p/original/kjWsMh72V6d8KRLV4EOoSJLT1H7.jpg',
-    opts: {},
-  },
-  {
     name: '12 Years a Slave',
     year: 2013,
     img: 'https://image.tmdb.org/t/p/w500/xdANQijuNrJaw1HA61rDccME4Tm.jpg',
-    opts: {},
-  },
-  {
-    name: 'The Hunt',
-    year: 2012,
-    img: 'https://image.tmdb.org/t/p/original/jkixsXzRh28q3PCqFoWcf7unghT.jpg',
     opts: {},
   },
   {
@@ -413,33 +365,15 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'Dune',
-    year: 2021,
-    img: 'https://image.tmdb.org/t/p/w500/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg',
-    opts: {},
-  },
-  {
     name: 'Get Out',
     year: 2017,
     img: 'https://image.tmdb.org/t/p/w500/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg',
     opts: {},
   },
   {
-    name: 'Midsommar',
-    year: 2019,
-    img: 'https://image.tmdb.org/t/p/w500/vqPtSD5kJJTEFuJluj4C1J8wKKf.jpg',
-    opts: {},
-  },
-  {
     name: 'Do the Right Thing',
     year: 1989,
     img: 'https://image.tmdb.org/t/p/original/5HLbsqpJ2VOFvnaMnghRQVZKaV4.jpg',
-    opts: {},
-  },
-  {
-    name: 'American Psycho',
-    year: 2000,
-    img: 'https://image.tmdb.org/t/p/w500/9uGHEgsiUXjCNq8wdq4r49YL8A1.jpg',
     opts: {},
   },
   {
@@ -473,21 +407,9 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'Shutter Island',
-    year: 2010,
-    img: 'https://image.tmdb.org/t/p/w500/nrmXQ0zcZUL8jFLrakWc90IR8z9.jpg',
-    opts: {},
-  },
-  {
     name: 'Taxi Driver',
     year: 1976,
     img: 'https://image.tmdb.org/t/p/w500/ekstpH614fwDX8DUln1a2Opz0N8.jpg',
-    opts: {},
-  },
-  {
-    name: 'Donnie Darko',
-    year: 2001,
-    img: 'https://image.tmdb.org/t/p/w500/6FKym4sm5LcqUC80HNpn2ejVoro.jpg',
     opts: {},
   },
   {
@@ -497,39 +419,15 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'The Lord of the Rings: The Fellowship of the Ring',
-    year: 2001,
-    img: 'https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg',
-    opts: {},
-  },
-  {
     name: 'Princess Mononoke',
     year: 1997,
     img: 'https://image.tmdb.org/t/p/original/cMYCDADoLKLbB83g4WnJegaZimC.jpg',
     opts: {},
   },
   {
-    name: 'Killers of the Flower Moon',
-    year: 2023,
-    img: 'https://image.tmdb.org/t/p/w500/dB6Krk806zeqd0YNp2ngQ9zXteH.jpg',
-    opts: {},
-  },
-  {
     name: 'Zodiac',
     year: 2007,
     img: 'https://image.tmdb.org/t/p/w500/6YmeO4pB7XTh8P8F960O1uA14JO.jpg',
-    opts: {},
-  },
-  {
-    name: "Singin' in the Rain",
-    year: 1952,
-    img: 'https://image.tmdb.org/t/p/original/w03EiJVHP8Un77boQeE7hg9DVdU.jpg',
-    opts: {},
-  },
-  {
-    name: 'Fargo',
-    year: 1996,
-    img: 'https://image.tmdb.org/t/p/w500/rUjUCT6GvFS475sKJVfHWZUdnv5.jpg',
     opts: {},
   },
   {
@@ -545,12 +443,6 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'All Quiet on the Western Front',
-    year: 2022,
-    img: 'https://image.tmdb.org/t/p/w500/2IRjbi9cADuDMKmHdLK7LaqQDKA.jpg',
-    opts: {},
-  },
-  {
     name: 'Heat',
     year: 1995,
     img: 'https://image.tmdb.org/t/p/w500/umSVjVdbVwtx5ryCA2QXL44Durm.jpg',
@@ -560,12 +452,6 @@ const movieSeeds: MovieSeed[] = [
     name: 'The Chungking Express',
     year: 1994,
     img: 'https://image.tmdb.org/t/p/w500/43I9DcNoCzpyzK8JCkJYpHqHqGG.jpg',
-    opts: {},
-  },
-  {
-    name: 'Aliens',
-    year: 1986,
-    img: 'https://image.tmdb.org/t/p/w500/r1x5JGpyqZU8PYhbs4UcrO1Xb6x.jpg',
     opts: {},
   },
   {
@@ -617,18 +503,6 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'Gladiator',
-    year: 2000,
-    img: 'https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg',
-    opts: {},
-  },
-  {
-    name: 'The Seventh Seal',
-    year: 1957,
-    img: 'https://image.tmdb.org/t/p/w500/j6z3c6dGXtPHUATJX8J7Y70mM1S.jpg',
-    opts: {},
-  },
-  {
     name: 'Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb',
     year: 1964,
     img: 'https://image.tmdb.org/t/p/w500/gHm96BRW4GoI339rF1vYoYTB6Qe.jpg',
@@ -653,12 +527,6 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'Reservoir Dogs',
-    year: 1992,
-    img: 'https://image.tmdb.org/t/p/w500/xi8Iu6qyTfyZVDVy60raIOYJJmk.jpg',
-    opts: {},
-  },
-  {
     name: 'Chinatown',
     year: 1974,
     img: 'https://image.tmdb.org/t/p/original/kZRSP3FmOcq0xnBulqpUQngJUXY.jpg',
@@ -677,18 +545,6 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'Minari',
-    year: 2020,
-    img: 'https://image.tmdb.org/t/p/w500/6mPNdmjdbVKPITv3LLCmQoKs9Zw.jpg',
-    opts: {},
-  },
-  {
-    name: 'Stand by Me',
-    year: 1986,
-    img: 'https://image.tmdb.org/t/p/original/7QbJa6syM4ZYxtey0d7qB7bmhzb.jpg',
-    opts: {},
-  },
-  {
     name: 'Dog Day Afternoon',
     year: 1975,
     img: 'https://image.tmdb.org/t/p/original/mavrhr0ig2aCRR8d48yaxtD5aMQ.jpg',
@@ -704,36 +560,6 @@ const movieSeeds: MovieSeed[] = [
     name: 'One Battle After Another',
     year: 2025,
     img: 'https://image.tmdb.org/t/p/original/m1jFoahEbeQXtx4zArT2FKdbNIj.jpg',
-    opts: {},
-  },
-  {
-    name: 'Boogie Nights',
-    year: 1997,
-    img: 'https://image.tmdb.org/t/p/original/6fzz3HkAGJxhGcwRZwpbEZxgZMu.jpg',
-    opts: {},
-  },
-  {
-    name: 'Uncut Gems',
-    year: 2019,
-    img: 'https://image.tmdb.org/t/p/w500/6XN1vxHc7kUSqNWtaQKN45J5x2v.jpg',
-    opts: {},
-  },
-  {
-    name: 'No Country for Old Men',
-    year: 2007,
-    img: 'https://image.tmdb.org/t/p/w500/bj1v6YKF8yHqA489VFfnQvOJpnc.jpg',
-    opts: {},
-  },
-  {
-    name: 'The Odyssey',
-    year: 2026,
-    img: 'https://image.tmdb.org/t/p/w500/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg',
-    opts: {},
-  },
-  {
-    name: 'Sing Sing',
-    year: 2024,
-    img: 'https://image.tmdb.org/t/p/w500/ig5ju3Tt56UGoBrc6IlkUS6ahfE.jpg',
     opts: {},
   },
   {
@@ -767,15 +593,211 @@ const movieSeeds: MovieSeed[] = [
     opts: {},
   },
   {
-    name: 'Being John Malkovich',
-    year: 1999,
-    img: 'https://image.tmdb.org/t/p/w500/31FGQu3OnwdmS4COquENe0vMZc0.jpg',
-    opts: {},
-  },
-  {
     name: 'Argo',
     year: 2012,
     img: 'https://image.tmdb.org/t/p/w500/m5gPWFZFIp4UJFABgWyLkbXv8GX.jpg',
+    opts: {},
+  },
+  {
+    name: 'The Fabelmans',
+    year: 2022,
+    img: 'https://image.tmdb.org/t/p/w500/h7llKkqkkJtJrTOaDLuVeUYDQ7I.jpg',
+    opts: {},
+  },
+  {
+    name: 'Magnolia',
+    year: 1999,
+    img: 'https://image.tmdb.org/t/p/w500/tpfC325Jk6S38VTe5dDWjWtoyxr.jpg',
+    opts: {},
+  },
+  {
+    name: 'Lawrence of Arabia',
+    year: 1962,
+    img: 'https://image.tmdb.org/t/p/w500/AiAm0EtDvyGqNpVoieRw4u65vD1.jpg',
+    opts: {},
+  },
+];
+
+// Other known titles can still be used by Fan Favorites, the poster wall, and trivia.
+const catalogOnlyMovieSeeds: MovieSeed[] = [
+  {
+    name: 'Dunkirk',
+    year: 2017,
+    img: 'https://image.tmdb.org/t/p/w500/b4Oe15CGLL61Ped0RAS9JpqdmCt.jpg',
+    opts: {},
+  },
+  {
+    name: "It's a Wonderful Life",
+    year: 1946,
+    img: 'https://image.tmdb.org/t/p/original/bSqt9rhDZx1Q7UZ86dBPKdNomp2.jpg',
+    opts: {},
+  },
+  {
+    name: '1917',
+    year: 2019,
+    img: 'https://image.tmdb.org/t/p/w500/iZf0KyrE25z1sage4SYFLCCrMi9.jpg',
+    opts: {},
+  },
+  {
+    name: 'Requiem for a Dream',
+    year: 2000,
+    img: 'https://image.tmdb.org/t/p/w500/nOd6vjEmzCT0k4VYqsA2hwyi87C.jpg',
+    opts: {},
+  },
+  {
+    name: 'Once Upon a Time in Hollywood',
+    year: 2019,
+    img: 'https://image.tmdb.org/t/p/original/8j58iEBw9pOXFD2L0nt0ZXeHviB.jpg',
+    opts: {},
+  },
+  {
+    name: "Pan's Labyrinth",
+    year: 2006,
+    img: 'https://image.tmdb.org/t/p/w500/2VVhikIxoztAXEDQZLOdtBsu6vf.jpg',
+    opts: {},
+  },
+  {
+    name: "One Flew Over the Cuckoo's Nest",
+    year: 1975,
+    img: 'https://image.tmdb.org/t/p/original/kjWsMh72V6d8KRLV4EOoSJLT1H7.jpg',
+    opts: {},
+  },
+  {
+    name: 'The Hunt',
+    year: 2012,
+    img: 'https://image.tmdb.org/t/p/original/jkixsXzRh28q3PCqFoWcf7unghT.jpg',
+    opts: {},
+  },
+  {
+    name: 'Dune',
+    year: 2021,
+    img: 'https://image.tmdb.org/t/p/w500/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg',
+    opts: {},
+  },
+  {
+    name: 'Midsommar',
+    year: 2019,
+    img: 'https://image.tmdb.org/t/p/w500/vqPtSD5kJJTEFuJluj4C1J8wKKf.jpg',
+    opts: {},
+  },
+  {
+    name: 'American Psycho',
+    year: 2000,
+    img: 'https://image.tmdb.org/t/p/w500/9uGHEgsiUXjCNq8wdq4r49YL8A1.jpg',
+    opts: {},
+  },
+  {
+    name: 'Shutter Island',
+    year: 2010,
+    img: 'https://image.tmdb.org/t/p/w500/nrmXQ0zcZUL8jFLrakWc90IR8z9.jpg',
+    opts: {},
+  },
+  {
+    name: 'Donnie Darko',
+    year: 2001,
+    img: 'https://image.tmdb.org/t/p/w500/6FKym4sm5LcqUC80HNpn2ejVoro.jpg',
+    opts: {},
+  },
+  {
+    name: 'The Lord of the Rings: The Fellowship of the Ring',
+    year: 2001,
+    img: 'https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg',
+    opts: {},
+  },
+  {
+    name: 'Killers of the Flower Moon',
+    year: 2023,
+    img: 'https://image.tmdb.org/t/p/w500/dB6Krk806zeqd0YNp2ngQ9zXteH.jpg',
+    opts: {},
+  },
+  {
+    name: "Singin' in the Rain",
+    year: 1952,
+    img: 'https://image.tmdb.org/t/p/original/w03EiJVHP8Un77boQeE7hg9DVdU.jpg',
+    opts: {},
+  },
+  {
+    name: 'Fargo',
+    year: 1996,
+    img: 'https://image.tmdb.org/t/p/w500/rUjUCT6GvFS475sKJVfHWZUdnv5.jpg',
+    opts: {},
+  },
+  {
+    name: 'All Quiet on the Western Front',
+    year: 2022,
+    img: 'https://image.tmdb.org/t/p/w500/2IRjbi9cADuDMKmHdLK7LaqQDKA.jpg',
+    opts: {},
+  },
+  {
+    name: 'Aliens',
+    year: 1986,
+    img: 'https://image.tmdb.org/t/p/w500/r1x5JGpyqZU8PYhbs4UcrO1Xb6x.jpg',
+    opts: {},
+  },
+  {
+    name: 'Gladiator',
+    year: 2000,
+    img: 'https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg',
+    opts: {},
+  },
+  {
+    name: 'The Seventh Seal',
+    year: 1957,
+    img: 'https://image.tmdb.org/t/p/w500/j6z3c6dGXtPHUATJX8J7Y70mM1S.jpg',
+    opts: {},
+  },
+  {
+    name: 'Reservoir Dogs',
+    year: 1992,
+    img: 'https://image.tmdb.org/t/p/w500/xi8Iu6qyTfyZVDVy60raIOYJJmk.jpg',
+    opts: {},
+  },
+  {
+    name: 'Minari',
+    year: 2020,
+    img: 'https://image.tmdb.org/t/p/w500/6mPNdmjdbVKPITv3LLCmQoKs9Zw.jpg',
+    opts: {},
+  },
+  {
+    name: 'Stand by Me',
+    year: 1986,
+    img: 'https://image.tmdb.org/t/p/original/7QbJa6syM4ZYxtey0d7qB7bmhzb.jpg',
+    opts: {},
+  },
+  {
+    name: 'Boogie Nights',
+    year: 1997,
+    img: 'https://image.tmdb.org/t/p/original/6fzz3HkAGJxhGcwRZwpbEZxgZMu.jpg',
+    opts: {},
+  },
+  {
+    name: 'Uncut Gems',
+    year: 2019,
+    img: 'https://image.tmdb.org/t/p/w500/6XN1vxHc7kUSqNWtaQKN45J5x2v.jpg',
+    opts: {},
+  },
+  {
+    name: 'No Country for Old Men',
+    year: 2007,
+    img: 'https://image.tmdb.org/t/p/w500/bj1v6YKF8yHqA489VFfnQvOJpnc.jpg',
+    opts: {},
+  },
+  {
+    name: 'The Odyssey',
+    year: 2026,
+    img: 'https://image.tmdb.org/t/p/w500/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg',
+    opts: {},
+  },
+  {
+    name: 'Sing Sing',
+    year: 2024,
+    img: 'https://image.tmdb.org/t/p/w500/ig5ju3Tt56UGoBrc6IlkUS6ahfE.jpg',
+    opts: {},
+  },
+  {
+    name: 'Being John Malkovich',
+    year: 1999,
+    img: 'https://image.tmdb.org/t/p/w500/31FGQu3OnwdmS4COquENe0vMZc0.jpg',
     opts: {},
   },
   {
@@ -790,20 +812,19 @@ const movieSeeds: MovieSeed[] = [
     img: 'https://image.tmdb.org/t/p/w500/uBJvbf0g9rcsYElcwZCMYU0Vrj8.jpg',
     opts: {},
   },
-  {
-    name: 'The Fabelmans',
-    year: 2022,
-    img: 'https://image.tmdb.org/t/p/w500/h7llKkqkkJtJrTOaDLuVeUYDQ7I.jpg',
-    opts: {},
-  },
 ];
 
-export const movies: Movie[] = movieSeeds.map((movie) => ({
-  id: movie.name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, ''),
-  title: movie.name,
-  year: movie.year,
-  poster: movie.img.replace('/original/', '/w500/'),
-}));
+function createMovie(movie: MovieSeed): Movie {
+  return {
+    id: movie.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, ''),
+    title: movie.name,
+    year: movie.year,
+    poster: movie.img.replace('/original/', '/w500/'),
+  };
+}
+
+export const movies = personalMovieSeeds.map(createMovie);
+export const movieCatalog = [...movies, ...catalogOnlyMovieSeeds.map(createMovie)];

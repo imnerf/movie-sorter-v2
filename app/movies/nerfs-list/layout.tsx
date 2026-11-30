@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
-import { personalListName } from '@/app/data/movies';
+import { movies, personalListName } from '@/app/data/movies';
+
+const description = `Rank Nerf’s personal pool of ${movies.length} modern favorites, international landmarks, and established classics through head-to-head choices.`;
+const shareImage = '/social/og-nerfs-personal-list-v2.png';
 
 export const metadata: Metadata = {
   title: `${personalListName} — Screen Ranking`,
-  description:
-    'Rank Nerf’s personal pool of 130 modern favorites, international landmarks, and established classics through head-to-head choices.',
+  description,
   alternates: {
     canonical: '/movies/nerfs-list',
   },
@@ -13,23 +15,21 @@ export const metadata: Metadata = {
     url: '/movies/nerfs-list',
     siteName: 'Screen Ranking',
     title: `${personalListName} — Screen Ranking`,
-    description:
-      'Rank Nerf’s personal pool of 130 modern favorites, international landmarks, and established classics through head-to-head choices.',
+    description,
     images: [
       {
-        url: '/social/og-nerfs-personal-list.png',
+        url: shareImage,
         width: 1200,
         height: 630,
-        alt: `${personalListName} — 130 Films. A Personal Canon.`,
+        alt: `${personalListName} — A Personal Canon.`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${personalListName} — Screen Ranking`,
-    description:
-      'Rank Nerf’s personal pool of 130 modern favorites, international landmarks, and established classics through head-to-head choices.',
-    images: ['/social/og-nerfs-personal-list.png'],
+    description,
+    images: [shareImage],
   },
 };
 

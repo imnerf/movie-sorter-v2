@@ -3,7 +3,7 @@ import { ArrowRight, Clapperboard, Film, Sparkles, Tv } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark';
-import { movies, personalListName } from '@/app/data/movies';
+import { movieCatalog, movies, personalListName } from '@/app/data/movies';
 import { popularMovies } from '@/app/data/popular-movies';
 import { television } from '@/app/data/television';
 
@@ -93,7 +93,7 @@ const popularPosters: WallPoster[] = [
 ];
 
 const existingPosters = featuredTitles.flatMap((title) => {
-  const movie = movies.find((candidate) => candidate.title === title);
+  const movie = movieCatalog.find((candidate) => candidate.title === title);
   if (!movie) return [];
   return [
     {

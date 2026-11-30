@@ -54,7 +54,7 @@ const tasteGroups = [
     theme: 'classic Hollywood',
     specific: true,
     movies:
-      "Casablanca|The Apartment|Singin' in the Rain|Rear Window|Vertigo|It's a Wonderful Life|12 Angry Men|Psycho",
+      "Casablanca|The Apartment|Singin' in the Rain|Rear Window|Vertigo|It's a Wonderful Life|12 Angry Men|Psycho|Lawrence of Arabia",
   },
   {
     title: 'The Anime Gateway Case',
@@ -70,7 +70,7 @@ const tasteGroups = [
       'You’d recognize your favorite directors from a five-second clip.',
     theme: 'distinctive filmmaking styles',
     movies:
-      'The Grand Budapest Hotel|Fantastic Mr. Fox|Django Unchained|Once Upon a Time in Hollywood|Inglourious Basterds|Kill Bill: Vol. 1|After Hours|Goodfellas|One Battle After Another|There Will Be Blood|Phantom Thread|Boogie Nights|Do the Right Thing|Barbie',
+      'The Grand Budapest Hotel|Fantastic Mr. Fox|Django Unchained|Once Upon a Time in Hollywood|Inglourious Basterds|Kill Bill: Vol. 1|After Hours|Goodfellas|One Battle After Another|There Will Be Blood|Phantom Thread|Boogie Nights|Magnolia|Do the Right Thing|Barbie',
   },
   {
     title: 'The Prestige Populist',
@@ -110,7 +110,7 @@ const tasteGroups = [
       'You check the revival screenings before you check the new releases.',
     theme: 'classic cinema',
     movies:
-      "Casablanca|12 Angry Men|It's a Wonderful Life|Singin' in the Rain|The Apartment|Rear Window|Vertigo|Psycho|The Seventh Seal|Persona|Autumn Sonata|High and Low|Le Trou|The Battle of Algiers|Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb|Chinatown|Dog Day Afternoon|Taxi Driver|Apocalypse Now|Rocky|The Godfather|The Godfather Part II|Alien|Jaws|Star Wars: A New Hope|One Flew Over the Cuckoo's Nest",
+      "Casablanca|12 Angry Men|It's a Wonderful Life|Singin' in the Rain|The Apartment|Rear Window|Vertigo|Psycho|The Seventh Seal|Persona|Autumn Sonata|High and Low|Le Trou|The Battle of Algiers|Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb|Lawrence of Arabia|Chinatown|Dog Day Afternoon|Taxi Driver|Apocalypse Now|Rocky|The Godfather|The Godfather Part II|Alien|Jaws|Star Wars: A New Hope|One Flew Over the Cuckoo's Nest",
   },
   {
     title: 'The Festival Hopper',
@@ -126,7 +126,7 @@ const tasteGroups = [
       'You remember the quiet scenes long after everyone else has started discussing the ending.',
     theme: 'intimate, character-driven stories',
     movies:
-      "Aftersun|Past Lives|Moonlight|Manchester by the Sea|Paris, Texas|Portrait of a Lady on Fire|Minari|Sentimental Value|Sing Sing|The Florida Project|The Fabelmans|Phantom Thread|Good Will Hunting|Stand by Me|Dead Poets Society|Brokeback Mountain|Room|La La Land|Eternal Sunshine of the Spotless Mind|Autumn Sonata|The Apartment|It's a Wonderful Life|The Green Mile|The Shawshank Redemption|Forrest Gump|The Chungking Express|Casablanca",
+      "Aftersun|Past Lives|Moonlight|Manchester by the Sea|Paris, Texas|Portrait of a Lady on Fire|Minari|Sentimental Value|Sing Sing|The Florida Project|The Fabelmans|Phantom Thread|Magnolia|Good Will Hunting|Stand by Me|Dead Poets Society|Brokeback Mountain|Room|La La Land|Eternal Sunshine of the Spotless Mind|Autumn Sonata|The Apartment|It's a Wonderful Life|The Green Mile|The Shawshank Redemption|Forrest Gump|The Chungking Express|Casablanca",
   },
   {
     title: 'The Animation Defender',
@@ -150,7 +150,7 @@ const tasteGroups = [
       'If the credits tell you what happened next, you’re looking it up before you’ve left your seat.',
     theme: 'history and conflict',
     movies:
-      "Full Metal Jacket|Apocalypse Now|1917|Dunkirk|All Quiet on the Western Front|Saving Private Ryan|Schindler's List|The Battle of Algiers|12 Years a Slave|Oppenheimer|Argo|Killers of the Flower Moon|Inglourious Basterds|Gladiator|Incendies|Do the Right Thing|La Haine",
+      "Full Metal Jacket|Apocalypse Now|1917|Dunkirk|All Quiet on the Western Front|Saving Private Ryan|Schindler's List|The Battle of Algiers|12 Years a Slave|Oppenheimer|Argo|Killers of the Flower Moon|Inglourious Basterds|Gladiator|Lawrence of Arabia|Incendies|Do the Right Thing|La Haine",
   },
 ].map(({ movies, ...group }) => ({
   ...group,

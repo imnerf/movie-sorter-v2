@@ -13,7 +13,7 @@ Each entry needs a title, release year, and TMDB poster URL. Nerf’s list gener
 { name: "Movie Title", year: 2026, img: "https://image.tmdb.org/t/p/w500/poster-path.jpg", opts: {} },
 ```
 
-Add or remove entries in that array, then update `dataVersion` on the relevant sorter page. Changing the version prevents an older saved sort from being loaded against a different pool.
+Add or remove entries in `personalMovieSeeds`, then update `dataVersion` on the personal sorter page. Move a removed film to `catalogOnlyMovieSeeds` when another game or the poster wall still uses it. Changing the version prevents an older saved sort from being loaded against a different pool.
 
 The Television pool and its `dataVersion` live in `app/data/television.ts`.
 Screen Test uses the edition selected by `activeEdition` in

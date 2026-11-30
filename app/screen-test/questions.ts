@@ -1,4 +1,4 @@
-import { movies } from '@/app/data/movies';
+import { movieCatalog } from '@/app/data/movies';
 import { popularMovies } from '@/app/data/popular-movies';
 import { previewLists } from '@/app/lab/preview-lists';
 
@@ -155,7 +155,7 @@ const collect = (answers: readonly Answer[]) => [...new Map(answers.map((answer)
 
 export const catalog = {
   movie: collect([
-    ...[...movies, ...popularMovies, ...previewLists.pixar.items, ...previewLists.ghibli.items]
+    ...[...movieCatalog, ...popularMovies, ...previewLists.pixar.items, ...previewLists.ghibli.items]
       .map(({ title, year }) => film(title, year)),
     ...questions.filter((question) => question.kind === 'movie').flatMap((question) => question.answers),
   ]),

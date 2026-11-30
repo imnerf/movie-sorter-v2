@@ -1,4 +1,4 @@
-import { movies, type Movie } from './movies';
+import { movieCatalog, type Movie } from './movies';
 
 const additionalMovies: Movie[] = [
   {
@@ -289,7 +289,7 @@ const popularTitles = [
 ] as const;
 
 const movieByTitle = new Map(
-  [...movies, ...additionalMovies].map((movie) => [movie.title, movie]),
+  [...movieCatalog, ...additionalMovies].map((movie) => [movie.title, movie]),
 );
 
 export const popularMovies: Movie[] = popularTitles.map((title) => {
