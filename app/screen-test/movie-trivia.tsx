@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
+import { Check, Clock, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { activeEdition, activeQuestions, answerKey, answerLabel, catalog, normalizeTitle, originalQuestions, questionSeconds } from './questions';
+import { activeEdition, activeQuestions, answerKey, answerLabel, catalog, normalizeTitle, originalQuestions } from './questions';
 import type { Answer, Question } from './questions';
-import { recordAttempt, restoreRound } from './trivia-round';
+import { questionSeconds, recordAttempt, restoreRound } from './trivia-round';
 import type { Attempt, Round } from './trivia-round';
 
 const questionMs = questionSeconds * 1000;
@@ -54,6 +55,18 @@ function findAnswers(query: string, kind: Question['kind']) {
 
 function outcomeLabel(result: Attempt['result']) {
   return { correct: 'Correct', incorrect: 'Incorrect', timeout: 'Time’s up' }[result];
+}
+
+const outcomeIcons = { correct: Check, incorrect: X, timeout: Clock };
+
+function AnswerFeedback({ result }: { result: Attempt['result'] }) {
+  const Icon = outcomeIcons[result];
+  return (
+    <div className="trivia-feedback" data-outcome={result} role="status">
+      <Icon aria-hidden="true" />
+      <p>{outcomeLabel(result)}</p>
+    </div>
+  );
 }
 
 function FilmStrip({ score, total }: { score: number; total: number }) {
@@ -201,7 +214,7 @@ export function ScreenTest() {
       setSecondsLeft(seconds);
       if (!seconds) {
         window.clearInterval(interval);
-        updateRound((current) => recordAttempt(current, deadline, now, questionMs));
+        updateRound((current) => recordAttempt(current, deadline, now));
       }
     };
     const interval = window.setInterval(update, 100);
@@ -215,11 +228,12 @@ export function ScreenTest() {
     setSelected(undefined);
     setError('');
     updateRound((current) => {
+      const timing = { deadline: Date.now() + questionMs, durationMs: questionMs };
       if (!current) {
-        return index === 0 ? { index: 0, attempts: [], deadline: Date.now() + questionMs, questionRevision: 2 } : null;
+        return index === 0 ? { index: 0, attempts: [], ...timing, questionRevision: 2 } : null;
       }
       if (current.index !== index - 1 || current.attempts.length !== index) return current;
-      return { ...current, index, deadline: Date.now() + questionMs };
+      return { ...current, index, ...timing };
     });
   }
 
@@ -234,7 +248,7 @@ export function ScreenTest() {
     const answer = selected ?? exact[0];
     const correct = question.answers.find((candidate) => answer && answerKey(candidate) === answerKey(answer));
     const guess = { label: answer ? answerLabel(answer) : query.trim(), answerKey: correct && answerKey(correct) };
-    updateRound((current) => recordAttempt(current, deadline, now, questionMs, guess));
+    updateRound((current) => recordAttempt(current, deadline, now, guess));
   }
 
   if (storageFailed) {
@@ -268,7 +282,6 @@ export function ScreenTest() {
     );
   }
 
-  const revealed = question.answers.find((answer) => answerKey(answer) === attempt?.answerKey) ?? question.answers[0];
   const score = round.attempts.filter(({ result }) => result === 'correct').length;
   return (
     <div className="trivia-live">
@@ -286,14 +299,7 @@ export function ScreenTest() {
           <h1>{question.prompt}</h1>
           {attempt ? (
             <>
-              <div className="trivia-feedback" role="status">
-                <p className={attempt.result === 'correct' ? 'trivia-correct' : 'trivia-incorrect'}>
-                  {outcomeLabel(attempt.result)}
-                </p>
-                {attempt.result === 'incorrect' && <p>Your guess · {attempt.guess}</p>}
-                <p><strong>{answerLabel(revealed)}</strong></p>
-                <p>{question.explanation}</p>
-              </div>
+              <AnswerFeedback result={attempt.result} />
               <div className="trivia-actions">
                 <Button autoFocus onClick={() => beginQuestion(round.index + 1)}>
                   {round.index + 1 === total ? 'See results' : 'Next question'}

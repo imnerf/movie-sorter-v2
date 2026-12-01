@@ -1,4 +1,5 @@
 import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark';
+import { questionSeconds } from '@/app/screen-test/trivia-round';
 import { previewLists } from './preview-lists';
 import { TasteProfileLab } from './taste-profile-lab';
 
@@ -13,7 +14,7 @@ export default function LabPage() {
         <nav className="lab-games" aria-label="Staging games">
           <a href="/lab/trivia">
             <h2>Screen Test</h2>
-            <p>Five film trivia questions. 25 seconds per answer.</p>
+            <p>Five film trivia questions. {questionSeconds} seconds per answer.</p>
           </a>
           {Object.entries(previewLists).map(([slug, list]) => (
             <a key={slug} href={`/lab/${slug}`}>

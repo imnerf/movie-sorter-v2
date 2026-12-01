@@ -22,6 +22,19 @@
   content: '';
 }
 
+.backdrop::before {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: #05070a;
+  opacity: 0;
+  content: '';
+}
+
+.screen:has(:global(.trivia-live)) .backdrop::before {
+  opacity: 0.48;
+}
+
 .booth {
   --crt-artwork: var(--crt-desktop-artwork);
   position: absolute;
@@ -29,6 +42,7 @@
   left: 50%;
   width: max(100vw, 191.2svh);
   aspect-ratio: 1.912;
+  filter: saturate(0.68) brightness(0.77);
   transform: translate(-50%, -50%);
 }
 
@@ -229,6 +243,10 @@
     background: linear-gradient(180deg, #07090a43, #07090a26 33%, #07090a66 55%, #07090a4d 78%, #07090a96);
   }
 
+  .screen:has(:global(.trivia-live)) .backdrop::before {
+    opacity: 0.58;
+  }
+
   .lightSpill {
     --lamp-at: 85% 24%;
     --left-crt-at: 20% 48%;
@@ -281,6 +299,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .backdrop::before {
+    transition: opacity 260ms ease-out;
+  }
+
   .motionControl {
     display: grid;
   }

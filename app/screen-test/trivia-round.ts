@@ -1,3 +1,5 @@
+export const questionSeconds = 35;
+
 export type Attempt = {
   result: 'correct' | 'incorrect' | 'timeout';
   guess?: string;
@@ -8,6 +10,7 @@ export type Attempt = {
 export type Round = {
   index: number;
   deadline: number;
+  durationMs?: number;
   attempts: Attempt[];
   questionRevision?: 2;
 };
@@ -22,6 +25,7 @@ export function restoreRound(raw: string | null, count: number): Round | null {
       value.index >= 0 &&
       value.index <= count &&
       Number.isFinite(value.deadline) &&
+      (value.durationMs === undefined || (Number.isFinite(value.durationMs) && value.durationMs > 0)) &&
       (value.questionRevision === undefined || value.questionRevision === 2) &&
       Array.isArray(value.attempts) &&
       (value.attempts.length === value.index ||
@@ -44,10 +48,11 @@ export function recordAttempt(
   round: Round | null,
   deadline: number,
   now: number,
-  questionMs: number,
   guess?: { label: string; answerKey?: string },
 ) {
   if (!round || round.deadline !== deadline || round.attempts.length !== round.index) return round;
+  // Older rounds were started with a 25-second timer and did not save its duration.
+  const questionMs = round.durationMs ?? 25_000;
   const attempt: Attempt = now >= deadline
     ? { result: 'timeout', spentMs: questionMs }
     : {

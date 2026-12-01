@@ -6,6 +6,7 @@ import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark'
 import { movieCatalog, movies, personalListName } from '@/app/data/movies';
 import { popularMovies } from '@/app/data/popular-movies';
 import { television } from '@/app/data/television';
+import { questionSeconds } from '@/app/screen-test/trivia-round';
 
 const ASSET_PREFIX = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
@@ -209,7 +210,7 @@ export default function ScreenRankingHome() {
             </div>
             <div>
               <h2>Screen Test</h2>
-              <p>A timed film quiz with 25 seconds to answer each question.</p>
+              <p>A timed film quiz with {questionSeconds} seconds to answer each question.</p>
             </div>
             <span className="sorter-cta">
               Play trivia <ArrowRight aria-hidden="true" />

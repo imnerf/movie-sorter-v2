@@ -23,8 +23,6 @@ export function normalizeTitle(value: string) {
     .toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
 
-export const questionSeconds = 25;
-
 const film = (title: string, year: number, ...aliases: string[]): Answer => ({ title, year, aliases });
 const person = (title: string): Answer => ({ title });
 
@@ -58,9 +56,9 @@ const editions = {
   '2026-11-27': [
     {
       kind: 'person',
-      prompt: 'Name an actor who played James Bond in an Eon-produced film.',
+      prompt: 'Name an actor who played James Bond in the main 007 film series.',
       answers: ['Sean Connery', 'George Lazenby', 'Roger Moore', 'Timothy Dalton', 'Pierce Brosnan', 'Daniel Craig'].map(person),
-      explanation: 'Six actors have played Bond in the Eon film series.',
+      explanation: 'Six actors have played James Bond in the main 007 film series.',
     },
     expandedBestPictureQuestion,
     {
