@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { Check, Clock, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { activeEdition, activeQuestions, answerKey, answerLabel, catalog, normalizeTitle, originalQuestions } from './questions';
+import { activeEdition, activeEditionNumber, activeQuestions, answerKey, answerLabel, catalog, normalizeTitle, originalQuestions } from './questions';
 import type { Answer, Question } from './questions';
 import { questionSeconds, recordAttempt, restoreRound } from './trivia-round';
 import type { Attempt, Round } from './trivia-round';
@@ -58,6 +58,7 @@ function outcomeLabel(result: Attempt['result']) {
 }
 
 const outcomeIcons = { correct: Check, incorrect: X, timeout: Clock };
+const outcomeEmojis = { correct: '🎞️', incorrect: '❌', timeout: '⌛️' };
 
 function AnswerFeedback({ result }: { result: Attempt['result'] }) {
   const Icon = outcomeIcons[result];
@@ -109,12 +110,17 @@ function RoundResults({ questions, attempts, onRetake }: {
       <div className="trivia-actions">
         <Button variant="outline" onClick={async () => {
           try {
-            await navigator.clipboard.writeText(`Screen Test · ${score}/${questions.length} · ${time}s`);
+            const outcomes = attempts.map(({ result }) => outcomeEmojis[result]).join(' ');
+            await navigator.clipboard.writeText([
+              `Screen Test #${activeEditionNumber} 📽️ ${score}/${questions.length}`,
+              outcomes,
+              'https://screenranking.com/screen-test',
+            ].join('\n\n'));
             setCopied(true);
           } catch {
             setCopied(false);
           }
-        }}>{copied ? 'Copied' : 'Copy score'}</Button>
+        }}>{copied ? 'Copied' : 'Copy results'}</Button>
         {onRetake && <Button variant="outline" onClick={onRetake}>Retake on staging</Button>}
       </div>
       <ol className="trivia-review">

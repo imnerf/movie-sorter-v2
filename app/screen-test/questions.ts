@@ -52,6 +52,7 @@ const expandedBestPictureQuestion: Question = {
   explanation: 'The range refers to the ceremony years. American Beauty won in 2000 and The Hurt Locker won in 2010.',
 };
 
+// Append new editions to preserve the published edition numbers.
 const editions = {
   '2026-11-27': [
     {
@@ -141,6 +142,7 @@ const editions = {
 
 // Switch to a different edition ID when its questions are ready to release.
 export const activeEdition: keyof typeof editions = '2026-11-27';
+export const activeEditionNumber = Object.keys(editions).indexOf(activeEdition) + 1;
 export const activeQuestions: readonly Question[] = editions[activeEdition];
 export const originalQuestions = activeQuestions.map((question) =>
   question === expandedBestPictureQuestion ? originalBestPictureQuestion : question,
