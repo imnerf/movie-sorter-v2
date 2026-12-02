@@ -4,10 +4,10 @@ A clean, client-side movie ranking experience. Visitors choose between two films
 
 ## Updating the movie pool
 
-Nerf’s list lives in `app/data/movies.ts`; Fan Favorites lives in
+Nerf’s Movie List lives in `app/data/movies.ts`; the Movies sorter lives in
 `app/data/popular-movies.ts`.
 
-Each entry needs a title, release year, and TMDB poster URL. Nerf’s list generates the ID from the title. Fan Favorites reuses those records and uses explicit IDs for its extra movies.
+Each entry needs a title, release year, and TMDB poster URL. Nerf’s Movie List generates the ID from the title. The Movies sorter reuses those records and uses explicit IDs for its extra movies.
 
 ```ts
 { name: "Movie Title", year: 2026, img: "https://image.tmdb.org/t/p/w500/poster-path.jpg", opts: {} },

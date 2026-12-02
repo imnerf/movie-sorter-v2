@@ -1,4 +1,4 @@
-export const personalListName = 'Nerf’s Personal List';
+export const personalListName = 'Nerf’s Movie List';
 
 export type Movie = {
   id: string;
@@ -618,7 +618,7 @@ const personalMovieSeeds: MovieSeed[] = [
   },
 ];
 
-// Other known titles can still be used by Fan Favorites, the poster wall, and trivia.
+// Other known titles can still be used by the Movies sorter, the poster wall, and trivia.
 const catalogOnlyMovieSeeds: MovieSeed[] = [
   {
     name: 'Dunkirk',

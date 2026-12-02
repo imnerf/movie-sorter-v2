@@ -455,7 +455,7 @@ export function MovieSorter({
       ) {
         await navigator.share({
           files: [file],
-          title: `My ${shareListName} ranking`,
+          title: `${shareListName} · My ranking`,
           text: 'Made with Screen Ranking — https://screenranking.com',
         });
         return;

@@ -1,5 +1,7 @@
 import { movieCatalog, type Movie } from './movies';
 
+export const popularListName = 'Movies';
+
 const additionalMovies: Movie[] = [
   {
     id: 'forrest-gump-1994',

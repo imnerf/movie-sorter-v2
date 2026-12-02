@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { MovieSorter } from '@/app/components/movie-sorter';
-import { movies } from '@/app/data/movies';
-import { popularMovies } from '@/app/data/popular-movies';
+import { movies, personalListName } from '@/app/data/movies';
+import { popularListName, popularMovies } from '@/app/data/popular-movies';
 
 const presets: {
   label: string;
@@ -190,7 +190,7 @@ export function TasteProfileLab() {
         saveKey="screen-ranking-lab"
         dataVersion="lab"
         listLabel="Results preview"
-        shareListName={personal ? 'Nerf’s Personal List' : 'Fan Favorites'}
+        shareListName={personal ? personalListName : popularListName}
         heroImages={{ left: '', right: '' }}
         sampleResult={{
           result: [...rankedIds, ...remainingIds],

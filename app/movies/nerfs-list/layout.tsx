@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { movies, personalListName } from '@/app/data/movies';
 
 const description = `Rank Nerf’s personal pool of ${movies.length} modern favorites, international landmarks, and established classics through head-to-head choices.`;
-const shareImage = '/social/og-nerfs-personal-list-v2.png';
+const shareImage = '/social/og-home-v2.png';
 
 export const metadata: Metadata = {
   title: `${personalListName} — Screen Ranking`,
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
         url: shareImage,
         width: 1200,
         height: 630,
-        alt: `${personalListName} — A Personal Canon.`,
+        alt: 'Screen Ranking — Make the List Yours',
       },
     ],
   },

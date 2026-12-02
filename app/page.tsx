@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 
 import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark';
 import { movieCatalog, movies, personalListName } from '@/app/data/movies';
-import { popularMovies } from '@/app/data/popular-movies';
+import { popularListName, popularMovies } from '@/app/data/popular-movies';
 import { television } from '@/app/data/television';
 import { questionSeconds } from '@/app/screen-test/trivia-round';
 
@@ -172,10 +172,10 @@ export default function ScreenRankingHome() {
               <Sparkles aria-hidden="true" />
             </div>
             <div>
-              <h2>Fan Favorites</h2>
+              <h2>{popularListName}</h2>
               <p>
-                Blockbusters, modern favorites, enduring classics, and the
-                movies almost everybody knows.
+                A mix of blockbusters, modern favorites, and classics you’ve
+                probably seen.
               </p>
             </div>
             <span className="sorter-cta">
