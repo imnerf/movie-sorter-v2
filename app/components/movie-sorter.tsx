@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import {
   ArrowLeft,
@@ -32,7 +32,7 @@ import { Kbd } from '@/components/ui/kbd';
 import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 import type { Movie } from '@/app/data/movies';
-import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark';
+import { GameNavigation } from './game-navigation';
 import { buildTasteProfile } from './taste-profile';
 import { TasteProfileCard, UnseenPicks } from './taste-results';
 import {
@@ -114,18 +114,12 @@ function formatTimeRemaining(seconds: number) {
     : `about ${hours} hr left`;
 }
 
-function Poster({
-  movie,
-  priority = false,
-}: {
-  movie: Movie;
-  priority?: boolean;
-}) {
-  const [failed, setFailed] = useState(false);
+function Poster({ movie }: { movie: Movie }) {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
 
   return (
-    <div className="poster-frame">
-      {!failed ? (
+    <div className="poster-frame" data-status={status}>
+      {status !== 'failed' ? (
         <Image
           src={movie.poster}
           alt={`${movie.title} poster`}
@@ -133,8 +127,9 @@ function Poster({
           fill
           sizes="(max-width: 760px) 48vw, 420px"
           unoptimized
-          loading={priority ? 'eager' : 'lazy'}
-          onError={() => setFailed(true)}
+          loading="eager"
+          onLoad={() => setStatus('ready')}
+          onError={() => setStatus('failed')}
         />
       ) : (
         <div
@@ -150,6 +145,22 @@ function Poster({
   );
 }
 
+function ChoiceContent({ movie, side }: { movie: Movie; side: 'left' | 'right' }) {
+  return (
+    <>
+      <Poster movie={movie} />
+      <span className="choice-footer">
+        <span className="choice-title" data-long={movie.title.length > 27}>{movie.title}</span>
+        <span className="choice-key" aria-hidden="true">
+          {side === 'right' && <ArrowRight />}
+          <Kbd>{side === 'left' ? 'H' : 'L'}</Kbd>
+          {side === 'left' && <ArrowLeft />}
+        </span>
+      </span>
+    </>
+  );
+}
+
 function buildResultGroups(state: SortState, byId: Map<string, Movie>) {
   return groupResultIds(state).flatMap((group) => {
     const movies = group.ids.flatMap((id) => {
@@ -158,6 +169,11 @@ function buildResultGroups(state: SortState, byId: Map<string, Movie>) {
     });
     return movies.length ? [{ rank: group.rank, movies }] : [];
   });
+}
+
+function subscribeToSaves(onChange: () => void) {
+  window.addEventListener('storage', onChange);
+  return () => window.removeEventListener('storage', onChange);
 }
 
 export function MovieSorter({
@@ -189,8 +205,7 @@ export function MovieSorter({
   };
 }) {
   const hasMovieInsights = titleKind === 'movie' && !preview;
-  const homeHref = preview ? '/lab' : `${ASSET_PREFIX}/`;
-  const homeLabel = preview ? 'Back to staging lab' : 'Screen Ranking home';
+  const navigation = <GameNavigation mode={listLabel} preview={preview} />;
   const [state, setState] = useState<SortState | null>(() =>
     sampleResult
       ? {
@@ -208,16 +223,26 @@ export function MovieSorter({
       : null,
   );
   const [history, setHistory] = useState<SortState[]>([]);
-  const [hasSave, setHasSave] = useState(() => {
-    if (typeof window === 'undefined') return false;
+  const savedProgress = useSyncExternalStore(
+    subscribeToSaves,
+    () => {
+      if (state) return null;
+      try {
+        return window.localStorage.getItem(saveKey);
+      } catch {
+        return null;
+      }
+    },
+    () => null,
+  );
+  const hasSave = useMemo(() => {
+    if (!savedProgress) return false;
     try {
-      const raw = window.localStorage.getItem(saveKey);
-      if (!raw) return false;
-      return (JSON.parse(raw) as SavedSort).version === dataVersion;
+      return (JSON.parse(savedProgress) as SavedSort).version === dataVersion;
     } catch {
       return false;
     }
-  });
+  }, [savedProgress, dataVersion]);
   const [notice, setNotice] = useState<string | null>(null);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [shareCard, setShareCard] = useState<{
@@ -266,6 +291,23 @@ export function MovieSorter({
   const isComplete = state?.result != null;
 
   useEffect(() => {
+    if (!state?.left || !state.right) return;
+    // Warm the next two posters while the player decides.
+    const nextLeft = state.left[state.leftIndex + 1];
+    const nextRight = state.right[state.rightIndex + 1];
+    const upcoming = nextLeft || nextRight
+      ? [nextLeft, nextRight]
+      : [state.pending[0]?.[0], state.pending[1]?.[0]];
+    for (const id of upcoming) {
+      const movie = byId.get(id);
+      if (!movie) continue;
+      const poster = new window.Image();
+      poster.fetchPriority = 'low';
+      poster.src = movie.poster;
+    }
+  }, [byId, state]);
+
+  useEffect(() => {
     if (isComplete && !sampleResult) window.scrollTo(0, 0);
   }, [isComplete, sampleResult]);
 
@@ -293,7 +335,6 @@ export function MovieSorter({
       };
       window.localStorage.setItem(saveKey, JSON.stringify(saved));
       if (showNotice) {
-        setHasSave(true);
         setNotice('Progress saved on this device');
       }
     },
@@ -307,7 +348,7 @@ export function MovieSorter({
     setBattleTransition(null);
     lastChoiceAt.current = null;
     setNotice(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [movies]);
 
   const loadProgress = useCallback(() => {
@@ -322,9 +363,9 @@ export function MovieSorter({
       setBattleTransition(null);
       lastChoiceAt.current = null;
       setNotice('Progress restored');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     } catch {
-      setHasSave(false);
+      setNotice('Unable to restore this ranking');
       window.localStorage.removeItem(saveKey);
     }
   }, [dataVersion, saveKey]);
@@ -346,7 +387,7 @@ export function MovieSorter({
       const rightId = state.right?.[state.rightIndex];
       const left = leftId ? byId.get(leftId) : undefined;
       const right = rightId ? byId.get(rightId) : undefined;
-      if (left && right) {
+      if (left && right && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const id = transitionId.current + 1;
         transitionId.current = id;
         setBattleTransition({ id, left, right, choice });
@@ -354,7 +395,7 @@ export function MovieSorter({
           setBattleTransition((transition) =>
             transition?.id === id ? null : transition,
           );
-        }, 190);
+        }, 240);
       }
 
       setHistory((previous) => [...previous.slice(-79), cloneState(state)]);
@@ -383,8 +424,7 @@ export function MovieSorter({
     setBattleTransition(null);
     lastChoiceAt.current = null;
     window.localStorage.removeItem(saveKey);
-    setHasSave(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [saveKey]);
 
   const copyRanking = useCallback(async () => {
@@ -499,7 +539,8 @@ export function MovieSorter({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
-      if (target.closest('input, textarea, select')) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || target.closest('input, textarea, select')) return;
+      if (event.key === 'Enter' && target.closest('a, button')) return;
 
       if (!state) {
         if (event.key === 'Enter' || event.key.toLowerCase() === 's') {
@@ -684,13 +725,7 @@ export function MovieSorter({
     return (
       <main className="site-shell home-view">
         <header className="site-header">
-          <a
-            href={homeHref}
-            className="wordmark"
-            aria-label={homeLabel}
-          >
-            <ScreenRankingWordmark />
-          </a>
+          {navigation}
           <a
             className="header-link"
             href="https://github.com/imnerf/movie-sorter-v2"
@@ -707,7 +742,7 @@ export function MovieSorter({
           </div>
 
           <div className="hero-copy">
-            <p className="eyebrow">{listLabel}</p>
+            <p className="eyebrow">Head to head</p>
             <h1 id="hero-title">
               Choose between two.
               <br />
@@ -782,6 +817,7 @@ export function MovieSorter({
         </section>
 
         <footer className="site-footer">
+          <p className="ranking-tagline">Hundreds of matchups. Zero right answers.</p>
           <div className="footer-links">
             <a
               href="https://github.com/imnerf/movie-sorter-v2"
@@ -845,13 +881,7 @@ export function MovieSorter({
     return (
       <main className="site-shell results-view">
         <header className="site-header">
-          <a
-            href={homeHref}
-            className="wordmark"
-            aria-label={homeLabel}
-          >
-            <ScreenRankingWordmark />
-          </a>
+          {navigation}
           <span className="completion-label">
             <Check aria-hidden="true" /> Sort complete
           </span>
@@ -1046,17 +1076,12 @@ export function MovieSorter({
   return (
     <main className="site-shell sorting-view">
       <header className="sort-header">
-        <a
-          href={homeHref}
-          className="wordmark"
-          aria-label={homeLabel}
-        >
-          <ScreenRankingWordmark />
-        </a>
+        {navigation}
         <div className="sort-progress">
           <div className="progress-copy">
-            <span>Decision {state.decisions + 1}</span>
+            <span aria-live="polite" aria-atomic="true">Round {state.decisions + 1}</span>
             <span
+              className="pace-estimate"
               title={
                 pace
                   ? `Approximately ${remainingComparisons} decisions remaining at your current pace`
@@ -1093,10 +1118,7 @@ export function MovieSorter({
         </div>
 
         <div className="battle-grid-wrap">
-          <div
-            className="battle-grid battle-grid-current"
-            key={`${leftMovie.id}-${rightMovie.id}-${state.decisions}`}
-          >
+          <div className="battle-grid battle-grid-current">
             <div className="movie-choice-stack movie-choice-stack-left">
               <Button
                 variant="outline"
@@ -1104,14 +1126,7 @@ export function MovieSorter({
                 onClick={() => choose('left')}
                 aria-label={`Choose ${leftMovie.title}`}
               >
-                <Poster movie={leftMovie} priority />
-                <span className="choice-footer">
-                  <span className="choice-title">{leftMovie.title}</span>
-                  <span className="choice-key">
-                    <Kbd>H</Kbd>
-                    <ArrowLeft aria-hidden="true" />
-                  </span>
-                </span>
+                <ChoiceContent key={leftMovie.id} movie={leftMovie} side="left" />
               </Button>
               <Button
                 variant="ghost"
@@ -1135,14 +1150,7 @@ export function MovieSorter({
                 onClick={() => choose('right')}
                 aria-label={`Choose ${rightMovie.title}`}
               >
-                <Poster movie={rightMovie} priority />
-                <span className="choice-footer">
-                  <span className="choice-title">{rightMovie.title}</span>
-                  <span className="choice-key">
-                    <ArrowRight aria-hidden="true" />
-                    <Kbd>L</Kbd>
-                  </span>
-                </span>
+                <ChoiceContent key={rightMovie.id} movie={rightMovie} side="right" />
               </Button>
               <Button
                 variant="ghost"
@@ -1158,27 +1166,18 @@ export function MovieSorter({
 
           {battleTransition && (
             <div
+              key={battleTransition.id}
               className={`battle-grid battle-grid-transition battle-transition-${battleTransition.choice}`}
               aria-hidden="true"
             >
               <div className="movie-choice transition-choice transition-left">
-                <Poster movie={battleTransition.left} />
-                <span className="choice-footer">
-                  <span className="choice-title">
-                    {battleTransition.left.title}
-                  </span>
-                </span>
+                <ChoiceContent movie={battleTransition.left} side="left" />
               </div>
               <div className="versus-mark">
                 <span>or</span>
               </div>
               <div className="movie-choice transition-choice transition-right">
-                <Poster movie={battleTransition.right} />
-                <span className="choice-footer">
-                  <span className="choice-title">
-                    {battleTransition.right.title}
-                  </span>
-                </span>
+                <ChoiceContent movie={battleTransition.right} side="right" />
               </div>
             </div>
           )}

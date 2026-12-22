@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ScreenRankingWordmark } from '@/app/components/screen-ranking-wordmark';
+import { GameNavigation } from '@/app/components/game-navigation';
 import { ScreenTest } from './movie-trivia';
 import styles from './screen-test-screen.module.css';
 
@@ -110,12 +110,7 @@ export function ScreenTestScreen({ stagingLab = false }: { stagingLab?: boolean 
         </div>
       </div>
       <header className="site-header">
-        <a
-          href={stagingLab ? '/lab' : `${basePath}/`}
-          aria-label={stagingLab ? 'Back to staging lab' : 'Screen Ranking home'}
-        >
-          <ScreenRankingWordmark />
-        </a>
+        <GameNavigation mode="Screen Test" preview={stagingLab} />
         <div className={styles.controls}>
           <label className={styles.motionControl} title="Pause or resume background motion">
             <input
@@ -127,7 +122,6 @@ export function ScreenTestScreen({ stagingLab = false }: { stagingLab?: boolean 
             />
             <span aria-hidden="true" />
           </label>
-          {stagingLab && <a className="header-link" href="/lab">Staging lab</a>}
         </div>
       </header>
       <main className="lab-trivia">
